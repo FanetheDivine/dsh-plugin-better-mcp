@@ -65,11 +65,25 @@ export interface HostFetchRoute {
   readonly fetch: (request: Request) => Promise<Response>;
 }
 
+/** 本插件写入的 active MCP 服务器 instructions 来源。 */
+export interface InstructionSource {
+  /** 来源标识。 */
+  readonly kind: 'better-mcp-instruction';
+  /** 宿主上下文形态。 */
+  readonly form: 'instruction';
+  /** 公开服务器名。 */
+  readonly serverName: string;
+  /** instructions 文本摘要。 */
+  readonly hash: string;
+}
+
 /** `ctx.connection` 的 fetch 部分；宿主包未导出类型，这里按服务契约声明。 */
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
     /** 本插件写入的会话 MCP 目录。 */
     'better-mcp-catalog': CatalogSource;
+    /** 本插件写入的 active MCP 服务器 instructions。 */
+    'better-mcp-instruction': InstructionSource;
   }
 }
 

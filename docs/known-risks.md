@@ -43,6 +43,8 @@ pnpm 的 minimum release age 策略会拒绝发布时间过短的包。
 - 后续 `agent/pre-step` 会按最新目录兜底，但不会恢复未成为 `user/message` 的输入。
 - 宿主缺少 `agents` 或 `sessionProjections` 服务时，所有服务器的工具对所有会话可见，模型没有 `mcp_manage`。
 - 目录消息占用上下文，长度随服务器数量与简介长度增长。
+- 共享服务器 instructions 依赖宿主 `mcp:<serverName>` section 命名、`agent/pre-step` 与 `session.surface.nodes`；宿主调整后需要同步适配。
+- instructions 写入表层日志，active 期间占用上下文；压缩移出后由下一步补注入。
 
 ## 工作区实例
 

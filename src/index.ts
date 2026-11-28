@@ -7,7 +7,8 @@
 import { existsSync } from 'node:fs';
 
 import { Config, type PluginConfig, readConfig } from './config.ts';
-import { CATALOG_SOURCE, PLUGIN_LABEL, PLUGIN_ROW_ID } from './constants.ts';
+import { CATALOG_SOURCE, INSTRUCTION_SOURCE, PLUGIN_LABEL, PLUGIN_ROW_ID } from './constants.ts';
+import { InstructionRuntime } from './instructions.ts';
 import { PluginRoutes } from './routes.ts';
 import { ServerManager } from './servers.ts';
 import { buildManageTool } from './tools.ts';
@@ -129,6 +130,14 @@ export function apply(ctx: Context, config?: unknown): void {
         (serverName) => manager.isAuthorized(serverName),
         { pool, proxy, resources, currentWorkspaceKey },
       );
+      const instructions = new InstructionRuntime(scoped, {
+        sharedServerNames: () =>
+          Object.keys(settings.servers).filter(
+            (serverName) => settings.servers[serverName]?.workspace !== true,
+          ),
+        internalNames: () => pool.list().map((instance) => instance.internalName),
+        isActive: (agent, serverName) => visibility.isActive(agent, serverName),
+      });
       const bindings = new WorkspaceBindings({
         pool,
         getSettings: () => settings,
@@ -162,6 +171,7 @@ export function apply(ctx: Context, config?: unknown): void {
         }
       };
       await visibility.start();
+      await instructions.start();
       await manager.refreshAuthorizationAll();
       scoped.effect(() => {
         afterReconcile = () => {
@@ -170,6 +180,7 @@ export function apply(ctx: Context, config?: unknown): void {
         };
         return () => {
           afterReconcile = undefined;
+          instructions.dispose();
           visibility.dispose();
           resources.dispose();
           proxy.dispose();
@@ -202,15 +213,29 @@ export function apply(ctx: Context, config?: unknown): void {
         const decision = await next();
         if (decision.kind === 'reject') return decision;
         const catalog = visibility.catalogFor(agent);
-        // 每步最多一条目录消息，配置恢复时也移除过期待处理目录。
-        const rest = decision.messages.filter(
-          (message) => (message.source as { kind?: unknown }).kind !== CATALOG_SOURCE,
-        );
-        if (catalog === undefined && rest.length === decision.messages.length) return decision;
-        return { ...decision, messages: catalog === undefined ? rest : [...rest, catalog] };
+        const instructionMessages = instructions.messagesFor(agent);
+        // 每步最多一条目录消息，旧的 instructions 统一重算，避免重复或残留。
+        const rest = decision.messages.filter((message) => {
+          const kind = (message.source as { kind?: unknown }).kind;
+          return kind !== CATALOG_SOURCE && kind !== INSTRUCTION_SOURCE;
+        });
+        if (
+          catalog === undefined &&
+          instructionMessages.length === 0 &&
+          rest.length === decision.messages.length
+        ) {
+          return decision;
+        }
+        return {
+          ...decision,
+          messages: [...rest, ...(catalog === undefined ? [] : [catalog]), ...instructionMessages],
+        };
       });
       scoped.on('system-prompt/assemble', (input, context, next) =>
         presentation.assemble(input, context, next),
+      );
+      scoped.on('system-prompt/assemble', (input, context, next) =>
+        instructions.assemble(input, context, next),
       );
       scoped.on('tools/pre-execute', (execution, next) => resources.preExecute(execution, next));
       scoped.on('tools/change', () => visibility.scheduleSyncAll());
