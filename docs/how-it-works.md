@@ -84,7 +84,7 @@
 
 `WorkspaceResourceRuntime` 在 Agent scope 以公开配置名注册 provider，转发三种资源请求到内部实例。资源调用守卫拒绝直接访问内部名称。
 
-`WorkspacePresentationRuntime` 过滤其他工作区的 instructions，并将内部显示名还原为公开配置名。资源服务器提示只显示当前 Agent 的 active 公开名称。
+`WorkspacePresentationRuntime` 过滤其他工作区的 instructions，并将内部显示名还原为公开配置名。`InstructionRuntime` 在装配后移除本插件共享服务器的 `mcp:<serverName>` section 并保存原文；每个 Agent 的 pre-step 按 active 状态把缺失的 instructions 写入表层日志，已可见时不重复。资源服务器提示只显示当前 Agent 的 active 公开名称。
 
 `WorkspaceBindings` 管理目录引用与关闭屏障。active、目录切换和目录缺失以 notice 形式并入 catalog 的 `<system-reminder>`，由会话投影确认并去重。切换与缺失只在旧工作区有实例时提醒。投影仍接受历史日志中的 `inactive` notice。
 

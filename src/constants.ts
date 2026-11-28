@@ -31,3 +31,6 @@ export const MCP_TOOL_PREFIX = 'mcp__';
 
 /** 目录消息的来源标识，也是会话投影的键。 */
 export const CATALOG_SOURCE = 'better-mcp-catalog';
+
+/** instructions 消息的来源标识，也是会话投影的键。 */
+export const INSTRUCTION_SOURCE = 'better-mcp-instruction';
