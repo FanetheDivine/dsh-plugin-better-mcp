@@ -88,10 +88,9 @@ export function rewriteWorkspacePresentation(
       continue;
     }
     if (section.name === 'mcp-resource-servers') {
-      const names = [...currentRoutes.values()];
       sections.push({
         ...section,
-        text: rewriteResourceServerPrompt(section.text, names, internalNames),
+        text: rewriteResourceServerPrompt(section.text, internalNames),
       });
       continue;
     }
@@ -125,10 +124,9 @@ function restoreInstructionTitle(text: string, internalName: string, serverName:
   return `### MCP server: ${serverName}${text.slice(heading.length)}`;
 }
 
-/** 从 rc.5 列表移除内部名，再加入当前 Agent 的 active 公开名。 */
+/** 从 rc.5 列表移除内部名；工作区实例不再提供资源读取，只保留共享服务器。 */
 function rewriteResourceServerPrompt(
   text: string,
-  activeNames: Iterable<string>,
   internalNames: ReadonlySet<string> | undefined,
 ): string {
   const sharedNames = parseResourceServerNames(text);
@@ -138,11 +136,8 @@ function rewriteResourceServerPrompt(
     }
     return text.includes('bm_') ? '' : text;
   }
-  const names = new Set([
-    ...sharedNames.filter((name) => !isOwnedWorkspaceInternalName(name, internalNames)),
-    ...activeNames,
-  ]);
-  if (names.size === 0) return '';
+  const names = sharedNames.filter((name) => !isOwnedWorkspaceInternalName(name, internalNames));
+  if (names.length === 0) return '';
   return `${RESOURCE_PROMPT_PREFIX}${JSON.stringify([...names].sort())}.`;
 }
 

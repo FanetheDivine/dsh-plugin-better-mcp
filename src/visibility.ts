@@ -24,7 +24,6 @@ import {
 import type { WorkspacePool } from './workspace-pool.ts';
 import type { WorkspaceProxyRuntime } from './workspace-proxy.ts';
 import { collectWorkspaceInternalToolNames } from './workspace-proxy.ts';
-import type { WorkspaceResourceRuntime } from './workspace-resources.ts';
 
 /** 目录中的一台服务器。 */
 export interface CatalogEntry {
@@ -213,8 +212,6 @@ export interface WorkspaceVisibilityOptions {
   readonly pool: WorkspacePool;
   /** 同步 Agent-local 公开工具代理。 */
   readonly proxy: WorkspaceProxyRuntime;
-  /** 同步 Agent-local resource provider。 */
-  readonly resources?: WorkspaceResourceRuntime;
   /** 从宿主读取 Agent 当前有效工作目录。 */
   readonly currentWorkspaceKey: (agent: Agent) => string | undefined;
 }
@@ -377,7 +374,6 @@ export class VisibilityRuntime {
     for (const serverName of this.workspaceServerNames.get(agent) ?? []) {
       if (workspaceServerNames.has(serverName)) continue;
       this.workspace?.proxy.sync(agent, undefined, serverName);
-      this.workspace?.resources?.release(agent, serverName);
     }
     this.workspaceServerNames.set(agent, workspaceServerNames);
     const workspaceKey = this.workspace?.currentWorkspaceKey(agent);
@@ -387,17 +383,6 @@ export class VisibilityRuntime {
           ? undefined
           : this.workspace?.pool.activeInstance(agent, serverName, workspaceKey);
       this.workspace?.proxy.sync(agent, route, serverName);
-      if (route === undefined) {
-        this.workspace?.resources?.release(agent, serverName);
-      } else {
-        try {
-          this.workspace?.resources?.sync(agent, route);
-        } catch (error) {
-          this.logger.warn(
-            `better-mcp: could not sync workspace MCP resources for '${serverName}': ${String(error)}`,
-          );
-        }
-      }
     }
     const hidden = new Set(serverNames.filter((name) => !this.isActive(agent, name)));
     const deny = [
@@ -527,7 +512,6 @@ export class VisibilityRuntime {
     this.pending.delete(agent);
     this.pendingNotices.delete(agent);
     this.workspace?.proxy.disposeAgent(agent);
-    this.workspace?.resources?.disposeAgent(agent);
   }
 
   /** 解除全部限制。 */
