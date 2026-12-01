@@ -3,13 +3,12 @@
 
 import type { CredentialRecord } from '@deepseek-ai/dsh-credentials';
 import type { McpManagedServerStatus, McpManagedServerView } from '@deepseek-ai/dsh-mcp-manager';
-import type { McpResourceProvider, McpResourceRequest } from '@deepseek-ai/dsh-mcp-resources';
 import type {
   AssembleContext,
   AssembledSection,
   PromptPresentation,
 } from '@deepseek-ai/dsh-system-prompt';
-import type { ToolDefinition, ToolExecution, ToolRunContext } from '@deepseek-ai/dsh-tools';
+import type { ToolDefinition } from '@deepseek-ai/dsh-tools';
 
 import type { Context } from '../src/types.ts';
 
@@ -38,13 +37,6 @@ export type FakeCleanupResult = Extract<
   McpManagedServerStatus,
   { state: 'failed'; reason: 'cleanup' }
 >['result'];
-
-/** 一条 MCP resource provider 注册记录。 */
-export interface FakeMcpResourceRegistration {
-  server: string;
-  provider: McpResourceProvider;
-  agent?: FakeAgent;
-}
 
 /** Agent-local 工具服务。 */
 export interface FakeAgentTools {
@@ -75,24 +67,6 @@ function toolSchemas(definitions: readonly RegisteredTool[]): Array<Record<strin
     parameters: tool.parameters,
     ...(tool.deferLoading === true ? { deferLoading: true } : {}),
   }));
-}
-
-/** 注册一个 resource provider。 */
-function registerResourceProvider(
-  registrations: FakeMcpResourceRegistration[],
-  server: string,
-  provider: McpResourceProvider,
-  agent?: FakeAgent,
-): () => void {
-  if (registrations.some((registration) => registration.server === server)) {
-    throw new Error(`MCP resource server "${server}" is already registered in this scope`);
-  }
-  const registration = { server, provider, ...(agent === undefined ? {} : { agent }) };
-  registrations.push(registration);
-  return () => {
-    const index = registrations.indexOf(registration);
-    if (index >= 0) registrations.splice(index, 1);
-  };
 }
 
 /** 宿主 mocked 服务选项。 */
@@ -147,16 +121,11 @@ export interface FakeAgent {
   };
   ctx: {
     tools: FakeAgentTools;
-    mcpResources: {
-      register(server: string, provider: McpResourceProvider): () => void;
-    };
   };
   /** 等待后续步骤准入的消息。 */
   inbox: { nextStep: FakeMessage[]; nextTurn: FakeMessage[] };
   /** Agent-local 工具注册记录。 */
   _registeredTools: RegisteredTool[];
-  /** Agent-local resource provider 注册记录。 */
-  _resourceProviders: FakeMcpResourceRegistration[];
   /** 把上下文写入下一步队列，不唤醒 Agent。 */
   inject(message: FakeMessage): void;
   /** 当前生效的 deny 列表。 */
@@ -189,7 +158,6 @@ export function makeAgent(id = 'agent-1', cwdOrOptions: string | FakeAgentOption
   const events: FakeEvent[] = [];
   const nextStep: FakeMessage[] = [];
   const localTools: RegisteredTool[] = [];
-  const resourceProviders: FakeMcpResourceRegistration[] = [];
   const session: FakeAgent['session'] = {
     id,
     header: { cwd: initialCwd },
@@ -251,14 +219,9 @@ export function makeAgent(id = 'agent-1', cwdOrOptions: string | FakeAgentOption
           };
         },
       },
-      mcpResources: {
-        register: (server, provider) =>
-          registerResourceProvider(resourceProviders, server, provider, agent),
-      },
     },
     inbox: { nextStep, nextTurn: [] },
     _registeredTools: localTools,
-    _resourceProviders: resourceProviders,
     inject(message) {
       nextStep.push(message);
     },
@@ -280,19 +243,12 @@ export function makeAgent(id = 'agent-1', cwdOrOptions: string | FakeAgentOption
   return agent;
 }
 
-/** 构造三个与 rc.5 同名的全局 resource 工具。 */
-function createResourceTools(
-  resolve: (
-    server: string,
-    request: McpResourceRequest,
-    exec: ToolExecution,
-  ) => ReturnType<McpResourceProvider['request']>,
-): RegisteredTool[] {
+/** 构造三个与 rc.5 同名的全局 resource 工具桩；无 provider，调用即失败。 */
+function createResourceTools(): RegisteredTool[] {
   const make = (
     name: string,
     description: string,
     parameters: Record<string, unknown>,
-    request: (args: { server: string; cursor?: string; uri?: string }) => McpResourceRequest,
   ): RegisteredTool => ({
     name,
     description,
@@ -302,9 +258,9 @@ function createResourceTools(
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) ?? '' }],
     },
     isConcurrencySafe: () => true,
-    execute: (raw, exec: ToolRunContext) => {
-      const args = raw as { server: string; cursor?: string; uri?: string };
-      return resolve(args.server, request(args), exec);
+    execute: (raw) => {
+      const args = raw as { server?: string };
+      throw new Error(`MCP resource server "${args.server}" is unavailable in this agent's scope`);
     },
   });
   return [
@@ -312,29 +268,16 @@ function createResourceTools(
       'list_mcp_resources',
       'List resources available from an MCP server.',
       RESOURCE_LIST_PARAMETERS,
-      (args) => ({
-        method: 'resources/list',
-        ...(args.cursor === undefined ? {} : { cursor: args.cursor }),
-      }),
     ),
     make(
       'list_mcp_resource_templates',
       'List parameterized resource URI templates from an MCP server.',
       RESOURCE_LIST_PARAMETERS,
-      (args) => ({
-        method: 'resources/templates/list',
-        ...(args.cursor === undefined ? {} : { cursor: args.cursor }),
-      }),
     ),
-    make(
-      'read_mcp_resource',
-      'Read an MCP resource by URI from the named server.',
-      {
-        server: RESOURCE_LIST_PARAMETERS.server,
-        uri: { type: 'string', required: true, description: 'Resource URI to read.' },
-      },
-      (args) => ({ method: 'resources/read', uri: args.uri ?? '' }),
-    ),
+    make('read_mcp_resource', 'Read an MCP resource by URI from the named server.', {
+      server: RESOURCE_LIST_PARAMETERS.server,
+      uri: { type: 'string', required: true, description: 'Resource URI to read.' },
+    }),
   ];
 }
 
@@ -343,7 +286,6 @@ export interface MockCtxState {
   _registeredTools: RegisteredTool[];
   /** 三个全局 MCP resource 工具，不计入旧工具注册数组。 */
   _resourceTools: RegisteredTool[];
-  _resourceProviders: FakeMcpResourceRegistration[];
   _agents: FakeAgent[];
   _effects: string[];
   _listeners: Map<string, Array<(...args: unknown[]) => void>>;
@@ -391,7 +333,6 @@ export function makeCtx(options: MockCtxOptions = {}): Context & MockCtxState {
   const state = {
     _registeredTools: [] as RegisteredTool[],
     _resourceTools: [] as RegisteredTool[],
-    _resourceProviders: [] as FakeMcpResourceRegistration[],
     _agents: [] as FakeAgent[],
     _effects: [] as string[],
     _listeners: new Map<string, Array<(...args: unknown[]) => void>>(),
@@ -462,21 +403,7 @@ export function makeCtx(options: MockCtxOptions = {}): Context & MockCtxState {
       },
     })) as McpManagedServerView[];
   };
-  const resolveResource = (
-    server: string,
-    request: McpResourceRequest,
-    exec: ToolExecution,
-  ): ReturnType<McpResourceProvider['request']> => {
-    const agent = exec.agent as FakeAgent | undefined;
-    const registration =
-      agent?._resourceProviders.find((candidate) => candidate.server === server) ??
-      state._resourceProviders.find((candidate) => candidate.server === server);
-    if (registration === undefined) {
-      throw new Error(`MCP resource server "${server}" is unavailable in this agent's scope`);
-    }
-    return registration.provider.request(request, exec);
-  };
-  state._resourceTools.push(...createResourceTools(resolveResource));
+  state._resourceTools.push(...createResourceTools());
 
   const runWaterfall = async (
     type: string,
@@ -624,11 +551,6 @@ export function makeCtx(options: MockCtxOptions = {}): Context & MockCtxState {
           ...presentation,
           tools: toolSchemas(agent?.ctx.tools.definitions() ?? rawDefinitions()),
         };
-      },
-    },
-    mcpResources: {
-      register(server: string, provider: McpResourceProvider) {
-        return registerResourceProvider(state._resourceProviders, server, provider);
       },
     },
     mcpManager: {

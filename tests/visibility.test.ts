@@ -12,7 +12,6 @@ import { workspaceInternalName } from '../src/workspace-names.ts';
 import { createWorkspaceCleanupNotice } from '../src/workspace-notices.ts';
 import { WorkspacePool } from '../src/workspace-pool.ts';
 import { WorkspaceProxyRuntime } from '../src/workspace-proxy.ts';
-import { WorkspaceResourceRuntime } from '../src/workspace-resources.ts';
 import { type FakeAgent, makeAgent, makeCtx, type RegisteredTool, volatile } from './helpers.ts';
 
 /** 两台服务器：lazy 默认不可见，eager 默认可见。 */
@@ -250,7 +249,7 @@ describe('工作区实例可见性', () => {
     );
   });
 
-  it('新增工作区配置后 active 同步 proxy 和 resource provider', async () => {
+  it('新增工作区配置后 active 同步公开工具代理', async () => {
     const runtime = await setupWorkspaceRuntime();
     runtime.config.servers.added = {
       description: 'Added',
@@ -268,13 +267,10 @@ describe('工作区实例可见性', () => {
     runtime.visibility.sync(runtime.agent);
 
     expect(runtime.agent.ctx.tools.get('mcp__added__read')).toBeDefined();
-    expect(runtime.agent._resourceProviders.some((provider) => provider.server === 'added')).toBe(
-      true,
-    );
   });
 
   it.each(['delete', 'shared'] as const)(
-    '配置 %s 后释放每个 Agent 的旧 proxy 和 resource provider',
+    '配置 %s 后释放每个 Agent 的旧公开工具代理',
     async (change) => {
       const runtime = await setupWorkspaceRuntime();
       const other = makeAgent('two', 'D:/Git/One');
@@ -291,9 +287,6 @@ describe('工作区实例可见性', () => {
       runtime.visibility.syncAll();
       for (const agent of [runtime.agent, other]) {
         expect(agent.ctx.tools.get('mcp__serena__read')).toBeDefined();
-        expect(agent._resourceProviders.some((provider) => provider.server === 'serena')).toBe(
-          true,
-        );
       }
 
       const sharedTool = mcpTool('mcp__serena__read');
@@ -313,9 +306,6 @@ describe('工作区实例可见性', () => {
       runtime.visibility.syncAll();
 
       for (const agent of [runtime.agent, other]) {
-        expect(agent._resourceProviders.some((provider) => provider.server === 'serena')).toBe(
-          false,
-        );
         if (change === 'shared') {
           expect(agent.ctx.tools.get('mcp__serena__read')).toBe(sharedTool);
         } else {
@@ -583,7 +573,6 @@ async function setupWorkspaceRuntime() {
     workspaceExists: () => state.exists,
   };
   const proxy = new WorkspaceProxyRuntime(ctx, proxyCallbacks);
-  const resources = new WorkspaceResourceRuntime(ctx, proxyCallbacks);
   visibility = new VisibilityRuntime(
     ctx,
     () => config,
@@ -592,7 +581,6 @@ async function setupWorkspaceRuntime() {
     {
       pool,
       proxy,
-      resources,
       currentWorkspaceKey,
     },
   );

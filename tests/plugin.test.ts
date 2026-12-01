@@ -27,6 +27,67 @@ describe('模块契约', () => {
   });
 });
 
+describe('资源服务缺席', () => {
+  it('无 mcpResources 服务时仍注册 mcp_manage、隐藏懒加载工具并写入目录', async () => {
+    const config = refs({
+      lazy: {
+        description: 'Lazy tools',
+        transport: 'stdio',
+        command: 'node',
+        auth: 'none',
+        lazy: true,
+      },
+    });
+    const agent = makeAgent('no-resources', process.cwd());
+    const ctx = makeCtx({ config });
+    expect((ctx as Record<string, unknown>).mcpResources).toBeUndefined();
+    ctx._agents.push(agent);
+    ctx._registeredTools.push({
+      name: 'mcp__lazy__search',
+      description: '',
+      parameters: {},
+      output: { schema: {}, render: () => [] },
+      execute: async () => 'ok',
+    });
+    apply(ctx, config);
+    await vi.waitFor(() =>
+      expect(ctx._registeredTools.some((tool) => tool.name === 'mcp_manage')).toBe(true),
+    );
+    expect(agent._deny()).toContain('mcp__lazy__search');
+
+    const pending = agent._claim();
+    const decision = (await ctx._waterfall(
+      'agent/pre-step',
+      { agent, messages: pending },
+      { kind: 'enter', messages: pending },
+    )) as { messages: Array<{ source: unknown }> };
+    expect(
+      decision.messages.some(
+        (message) => (message.source as { kind?: unknown }).kind === 'better-mcp-catalog',
+      ),
+    ).toBe(true);
+    ctx._dispose();
+  });
+
+  it('tools/pre-execute 拒绝内部名直接访问，与资源服务无关', async () => {
+    const config = refs();
+    const ctx = makeCtx({ config });
+    apply(ctx, config);
+    await vi.waitFor(() =>
+      expect(ctx._registeredTools.some((tool) => tool.name === 'mcp_manage')).toBe(true),
+    );
+    const internalName = workspaceInternalName('serena', process.cwd());
+    ctx.mcpManager.register(internalName, {});
+    const decision = await ctx._waterfall(
+      'tools/pre-execute',
+      { name: 'read_mcp_resource', arguments: { server: internalName } },
+      async () => ({ kind: 'allow' }),
+    );
+    expect(decision).toMatchObject({ kind: 'deny' });
+    ctx._dispose();
+  });
+});
+
 describe('apply 接线', () => {
   it('注册面板路由与 OAuth 回调路由', async () => {
     const config = refs();
@@ -126,7 +187,7 @@ describe('apply 接线', () => {
     ctx._dispose();
   });
 
-  it('工作区服务器 active 时才挂载并接入公开代理、资源与删除提醒', async () => {
+  it('工作区服务器 active 时才挂载并接入公开代理与删除提醒', async () => {
     const config = refs({
       serena: {
         description: 'project tools',
@@ -165,7 +226,6 @@ describe('apply 接线', () => {
     );
     expect(agent.ctx.tools.get('mcp__serena__read')).toBeDefined();
     expect(agent._deny()).toContain(internalTool);
-    expect(agent._resourceProviders.some((provider) => provider.server === 'serena')).toBe(true);
     expect(JSON.stringify(agent.inbox.nextStep)).toContain('Before deleting the folder');
 
     await manage?.execute({ server: 'serena', command: 'inactive' }, {
@@ -173,11 +233,10 @@ describe('apply 接线', () => {
       signal: new AbortController().signal,
     } as never);
     expect(agent.ctx.tools.get('mcp__serena__read')).toBeUndefined();
-    expect(agent._resourceProviders.some((provider) => provider.server === 'serena')).toBe(false);
     expect(ctx._managerRegistered.size).toBe(0);
   });
 
-  it('工作区 restart 完成后立即同步 resource provider generation', async () => {
+  it('工作区 restart 完成后立即重建公开工具代理', async () => {
     const config = refs({
       serena: {
         description: 'project tools',
@@ -206,7 +265,7 @@ describe('apply 接线', () => {
       agent,
       signal: new AbortController().signal,
     } as never);
-    const before = agent._resourceProviders.find((provider) => provider.server === 'serena');
+    const before = agent._registeredTools.find((tool) => tool.name === 'mcp__serena__read');
     expect(before).toBeDefined();
 
     const route = ctx._fetchRoutes.find(
@@ -222,7 +281,7 @@ describe('apply 接线', () => {
     );
 
     expect(response.status).toBe(200);
-    const after = agent._resourceProviders.find((provider) => provider.server === 'serena');
+    const after = agent._registeredTools.find((tool) => tool.name === 'mcp__serena__read');
     expect(after).toBeDefined();
     expect(after).not.toBe(before);
     ctx._dispose();

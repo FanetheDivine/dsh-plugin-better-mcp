@@ -11,6 +11,7 @@ DSH 插件 `dsh-plugin-better-mcp`：可视化地管理 MCP 服务器与 OAuth �
 - [configuration.md](./docs/configuration.md)：YAML 配置参考。
 - [how-it-works.md](./docs/how-it-works.md)：插件的构造方式与运行流程。
 - [known-risks.md](./docs/known-risks.md)：已知风险与宿主限制。
+- [host-service-dependencies.md](./docs/host-service-dependencies.md)：宿主行停用的影响与依赖方处置。
 - [development.md](./docs/development.md)：本地开发、命令、测试、Spec Kit 命令一览、worktree 扩展维护与文件地图。
 - [i18n.md](./docs/i18n.md)：插件元数据与前端字典的国际化规范。
 

@@ -25,7 +25,7 @@
 
 - `src/index.ts` 只导出这四个宿主入口。
 - `inject` 列出 `apply` 必需的宿主服务。
-- `agents`、`sessionProjections`、`workingDirectory`、`mcpResources` 与 `systemPrompt` 经 `ctx.inject` 按需接入；缺少会话服务时插件只提供面板与 OAuth。
+- `agents`、`sessionProjections`、`workingDirectory` 与 `systemPrompt` 经 `ctx.inject` 按需接入；缺少会话服务时插件只提供面板与 OAuth。宿主行停用的影响见 [host-service-dependencies.md](./host-service-dependencies.md)。
 - 需要热重载的 `Config` 字段用 `.volatile()` 标记。
 - 宿主类型经 `src/types.ts` 以 type-only 方式导入。
 
@@ -39,7 +39,7 @@
 2. 创建 `ServerManager`、`WorkspacePool` 与 `PluginRoutes`。
 3. 注册 `/api/better-mcp/*`、OAuth 启动重定向与回调路由。
 4. 挂载共享服务器；工作区服务器等待 active。
-5. 会话服务可用时接入工作区绑定、Agent-local 代理、resources、系统提示与 `VisibilityRuntime`，注册 `mcp_manage`。
+5. 会话服务可用时接入工作区绑定、Agent-local 代理、内部名守卫、系统提示与 `VisibilityRuntime`，注册 `mcp_manage`。
 6. 监听 `loader/volatile-update`，按新配置对账共享实例和工作区实例。
 
 `servers` 是 volatile，保存后不重挂插件。
@@ -72,7 +72,7 @@
 
 - Agent 创建时只建立目录绑定，不启动实例。
 - `mcp_manage` active 检查目录并注册实例，等待当前 generation 变为 `connected` 后才开放代理并返回成功；最终失败或取消时释放 active 引用。
-- inactive 立即移除当前 Agent 的代理与 resources。没有其他 active Agent 时关闭实例，否则保留；清理结果写入工具结果。
+- inactive 立即移除当前 Agent 的代理。没有其他 active Agent 时关闭实例，否则保留；清理结果写入工具结果。
 - Turn 结束按实例池记录的 active 引用释放该 Agent 的全部实例，规则与 inactive 相同。宿主投影先于插件折叠 `turn/end`，此时可见性已重置，所以不以可见性判断释放对象。
 - Agent 释放只移除引用，保留实例供后续会话使用。
 - 目录切换在提交新目录后释放旧绑定。旧工作区没有其他绑定 Agent 时，等待全部旧实例清理完成再让切换工具返回。
@@ -82,9 +82,9 @@
 
 `WorkspaceProxyRuntime` 从根工具定义发现内部工具，在 Agent scope 注册公开名代理。代理直接调用捕获的 target，并委托内容投影与 finalize；执行前校验绑定、active、目录、target 身份和 generation。
 
-`WorkspaceResourceRuntime` 在 Agent scope 以公开配置名注册 provider，转发三种资源请求到内部实例。资源调用守卫拒绝直接访问内部名称。
+`workspaceResourceGuard` 在 `tools/pre-execute` 拒绝模型以内部服务器名直接调用三个全局资源工具；只读 `mcpManager` 的当前配置名，不依赖宿主资源服务。本插件不注册 resource provider，工作区实例不提供资源读取。
 
-`WorkspacePresentationRuntime` 过滤其他工作区的 instructions，并将内部显示名还原为公开配置名。`InstructionRuntime` 在装配后移除本插件共享服务器的 `mcp:<serverName>` section 并保存原文；每个 Agent 的 pre-step 按 active 状态把缺失的 instructions 写入表层日志，已可见时不重复。资源服务器提示只显示当前 Agent 的 active 公开名称。
+`WorkspacePresentationRuntime` 过滤其他工作区的 instructions，并将内部显示名还原为公开配置名。`InstructionRuntime` 在装配后移除本插件共享服务器的 `mcp:<serverName>` section 并保存原文；每个 Agent 的 pre-step 按 active 状态把缺失的 instructions 写入表层日志，已可见时不重复。资源服务器提示移除内部名，只保留共享服务器。
 
 `WorkspaceBindings` 管理目录引用与关闭屏障。active、目录切换和目录缺失以 notice 形式并入 catalog 的 `<system-reminder>`，由会话投影确认并去重。切换与缺失只在旧工作区有实例时提醒。投影仍接受历史日志中的 `inactive` notice。
 

@@ -20,7 +20,7 @@ import { createWorkspaceCleanupNotice } from './workspace-notices.ts';
 import { WorkspacePool } from './workspace-pool.ts';
 import { WorkspacePresentationRuntime } from './workspace-presentation.ts';
 import { type WorkspaceProxyRoute, WorkspaceProxyRuntime } from './workspace-proxy.ts';
-import { WorkspaceResourceRuntime } from './workspace-resources.ts';
+import { workspaceResourceGuard } from './workspace-resources.ts';
 
 export { Config };
 
@@ -85,7 +85,7 @@ export function apply(ctx: Context, config?: unknown): void {
   }, 'better-mcp: configured servers');
 
   ctx.inject(
-    ['agents', 'sessionProjections', 'workingDirectory', 'mcpResources', 'systemPrompt'],
+    ['agents', 'sessionProjections', 'workingDirectory', 'systemPrompt'],
     async (scoped: Context) => {
       const currentWorkspaceKey = (agent: Agent): string =>
         normalizeWorkspaceKey(scoped.workingDirectory.get(agent.session));
@@ -100,7 +100,6 @@ export function apply(ctx: Context, config?: unknown): void {
         workspaceExists,
       };
       const proxy = new WorkspaceProxyRuntime(scoped, proxyCallbacks);
-      const resources = new WorkspaceResourceRuntime(scoped, proxyCallbacks);
       const activeRoutes = (agent: Agent): WorkspaceProxyRoute[] => {
         const workspaceKey = currentWorkspaceKey(agent);
         return pool
@@ -128,7 +127,7 @@ export function apply(ctx: Context, config?: unknown): void {
         () => settings,
         logger,
         (serverName) => manager.isAuthorized(serverName),
-        { pool, proxy, resources, currentWorkspaceKey },
+        { pool, proxy, currentWorkspaceKey },
       );
       const instructions = new InstructionRuntime(scoped, {
         sharedServerNames: () =>
@@ -182,7 +181,6 @@ export function apply(ctx: Context, config?: unknown): void {
           afterReconcile = undefined;
           instructions.dispose();
           visibility.dispose();
-          resources.dispose();
           proxy.dispose();
         };
       }, 'better-mcp: session visibility');
@@ -237,7 +235,9 @@ export function apply(ctx: Context, config?: unknown): void {
       scoped.on('system-prompt/assemble', (input, context, next) =>
         instructions.assemble(input, context, next),
       );
-      scoped.on('tools/pre-execute', (execution, next) => resources.preExecute(execution, next));
+      scoped.on('tools/pre-execute', (execution, next) =>
+        workspaceResourceGuard(scoped, execution, next),
+      );
       scoped.on('tools/change', () => visibility.scheduleSyncAll());
       for (const agent of scoped.agents.list()) bindings.created(agent);
       visibility.syncAll();
