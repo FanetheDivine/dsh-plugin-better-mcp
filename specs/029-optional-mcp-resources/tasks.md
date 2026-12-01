@@ -40,10 +40,10 @@
 
 **目标**: 在独立 profile 上验证停用 `mcp-resources` 行后的行为。
 
-- [ ] T017 新建独立 profile，装配本分支构建产物，写入 `mcp-resources` 停用行
-- [ ] T018 按 [quickstart.md](./quickstart.md) 执行 S1 至 S4 的真机场景，记录工具列表、目录消息与拒绝结果
-- [ ] T019 写 `specs/029-optional-mcp-resources/real-device-report.md`，确认本机 profile 前后一致
-- [ ] T020 删除临时 profile
+- [X] T017 新建独立 profile，装配本分支构建产物，写入 `mcp-resources` 停用行
+- [X] T018 按 [quickstart.md](./quickstart.md) 执行 S1 至 S4 的真机场景，记录工具列表、目录消息与拒绝结果
+- [X] T019 写 `specs/029-optional-mcp-resources/real-device-report.md`，确认本机 profile 前后一致
+- [X] T020 删除临时 profile
 
 **Checkpoint**: 真机证据齐全，本机配置未被改写。
 
