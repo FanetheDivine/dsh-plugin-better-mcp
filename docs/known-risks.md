@@ -54,7 +54,9 @@ pnpm 的 minimum release age 策略会拒绝发布时间过短的包。
 - 清理失败会保留 Manager 状态并阻止同名替换；按宿主要求重启 Host 恢复。
 - 成功清理只确认插件拥有的直接 stdio 子进程已关闭。分离孙进程、终端、编辑器或其他程序仍可能占用目录。
 - Agent-local 代理依赖 `ToolDefinition` 的完整执行与内容投影契约；宿主调整该契约时工具与图片结果需要重新验证。
-- resources 转发与 instructions 过滤依赖 rc.5 的系统提示和资源工具路由；宿主调整这些接口后需要同步适配。
+- 本插件不提供工作区实例的资源读取；共享服务器资源由宿主提供。宿主行停用的影响见 [host-service-dependencies.md](./host-service-dependencies.md)。
+- 工作区实例仍由 `mcpManager` 挂载，宿主可能以内部名注册 resource provider；内部名守卫与提示过滤负责隔离，宿主调整资源工具名或提示格式后需要同步适配。
+- instructions 过滤依赖 rc.5 的系统提示 section 命名；宿主调整后需要同步适配。
 - 工作区缺失在下一步与 active 前检测，不对空闲会话持续轮询目录。
 
 ## 面板

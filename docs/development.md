@@ -105,7 +105,7 @@ dsh plugin add <repo>
 | `tests/credentials.test.ts` | 授权与客户端密钥 |
 | `tests/oauth.test.ts` | 发现、动态注册、PKCE、换码与刷新 |
 | `tests/servers.test.ts` | 挂载、状态、快照与对账 |
-| `tests/workspace-*.test.ts` | 工作区命名、实例池、代理、绑定、资源与生命周期提醒 |
+| `tests/workspace-*.test.ts` | 工作区命名、实例池、代理、绑定、内部名守卫与生命周期提醒 |
 | `tests/routes.test.ts` | 面板路由、OAuth 路由与回调 |
 | `tests/client.test.ts` | 字典、槽位注册、表单校验、状态格式化与静态渲染 |
 | `tests/client-bundle.test.ts` | `dist/client.js` 的注册契约与导出（产物测试） |
@@ -206,7 +206,7 @@ src/
 ├── workspace-pool.ts       # 工作区实例、Agent 引用、换代与关闭等待
 ├── workspace-bindings.ts   # 目录绑定、切换关闭屏障与缺失检测
 ├── workspace-proxy.ts      # Agent-local 工具代理与执行保护
-├── workspace-resources.ts  # Agent-local resource provider 与资源守卫
+├── workspace-resources.ts  # 资源工具的内部名守卫
 ├── workspace-presentation.ts # instructions 与资源服务器提示隔离
 ├── workspace-notices.ts    # 工作区生命周期 system-reminder
 ├── routes.ts               # /api 路由与 OAuth 回调

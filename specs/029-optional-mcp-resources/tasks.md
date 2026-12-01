@@ -27,12 +27,12 @@
 
 **目标**: 三行的影响、依赖方与处置建议可查。
 
-- [ ] T011 [P] [US3] 新增 `docs/host-service-dependencies.md`：三行的提供物、依赖方、运行期位置、处置建议、可选依赖表达方式与停用表现
-- [ ] T012 [US3] 更新 `docs/how-it-works.md`：注入清单、运行时顺序、资源转发段落改为守卫说明
-- [ ] T013 [US3] 更新 `docs/known-risks.md`：资源转发条目改为守卫与内部名暴露风险
-- [ ] T014 [US3] 更新 `docs/development.md` 文件地图与 `README.md` 用户可见描述
-- [ ] T015 [US3] 在 `AGENTS.md` 文档索引加入新文档条目
-- [ ] T016 运行 `pnpm format && pnpm check`
+- [X] T011 [P] [US3] 新增 `docs/host-service-dependencies.md`：三行的提供物、依赖方、运行期位置、处置建议、可选依赖表达方式与停用表现
+- [X] T012 [US3] 更新 `docs/how-it-works.md`：注入清单、运行时顺序、资源转发段落改为守卫说明
+- [X] T013 [US3] 更新 `docs/known-risks.md`：资源转发条目改为守卫与内部名暴露风险
+- [X] T014 [US3] 更新 `docs/development.md` 文件地图与 `README.md` 用户可见描述
+- [X] T015 [US3] 在 `AGENTS.md` 文档索引加入新文档条目
+- [X] T016 运行 `pnpm format && pnpm check`
 
 **Checkpoint**: 文档覆盖三行，索引可达。
 
