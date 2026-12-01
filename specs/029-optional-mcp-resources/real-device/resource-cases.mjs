@@ -120,10 +120,17 @@ const toolResultText = (call) => {
   );
   return toolMsg ? plain([toolMsg]) : '';
 };
-const globalNames = () => app.get('tools').schemas().map((tool) => tool.name);
+const globalNames = () =>
+  app
+    .get('tools')
+    .schemas()
+    .map((tool) => tool.name);
 /** 与 src/workspace-names.ts 相同的工作区内部名。 */
 const internalName = (server) =>
-  `bm_${server.slice(0, 12)}_${createHash('sha256').update(`${server}\0${REPO.replace(/\/+$/, '')}`).digest('hex').slice(0, 16)}`;
+  `bm_${server.slice(0, 12)}_${createHash('sha256')
+    .update(`${server}\0${REPO.replace(/\/+$/, '')}`)
+    .digest('hex')
+    .slice(0, 16)}`;
 
 async function waitFixture() {
   for (let i = 0; i < 120; i += 1) {
@@ -136,7 +143,10 @@ async function waitFixture() {
 await check(`C0 装载（resources=${MODE}）`, async () => {
   await waitFixture();
   assert(app.get('tools').get('mcp_manage'), '缺少 mcp_manage');
-  const servers = app.get('mcpManager').list().map((view) => view.name);
+  const servers = app
+    .get('mcpManager')
+    .list()
+    .map((view) => view.name);
   assert(servers.includes('fixture'), `fixture 未挂载：${servers.join(',')}`);
   return { plugin: PLUGIN, servers };
 });
@@ -202,7 +212,10 @@ if (MODE === 'off') {
     await turn(agent, 'MCP_TOOLS');
     const calls = await turn(agent, 'MCP_CALL:list_mcp_resources|{"server":"fixture"}');
     const result = toolResultText(calls.at(-1));
-    assert(result.includes('fixture://workspace/'), `共享 fixture 资源列表读取失败：${result.slice(0, 200)}`);
+    assert(
+      result.includes('fixture://workspace/'),
+      `共享 fixture 资源列表读取失败：${result.slice(0, 200)}`,
+    );
     return { ok: true };
   });
 

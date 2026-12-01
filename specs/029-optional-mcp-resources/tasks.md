@@ -51,7 +51,7 @@
 
 **目标**: 合并并发新版本。
 
-- [ ] T021 更新 `CHANGELOG.md` 与 `changelogs/` 归档
-- [ ] T022 运行 `pnpm full-check`
+- [X] T021 更新 `CHANGELOG.md` 与 `changelogs/` 归档
+- [X] T022 运行 `pnpm full-check`
 - [ ] T023 执行 worktree finish：同步 `origin/main`、推送、开 PR、等 CI 与合并
 - [ ] T024 合并后按 `pnpm release` 流程发新版本并清理 worktree
