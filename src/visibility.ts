@@ -23,7 +23,7 @@ import {
 } from './workspace-notices.ts';
 import type { WorkspacePool } from './workspace-pool.ts';
 import type { WorkspaceProxyRuntime } from './workspace-proxy.ts';
-import { collectWorkspaceInternalToolNames } from './workspace-proxy.ts';
+import { collectWorkspaceInternalToolNames, readRootTools } from './workspace-proxy.ts';
 
 /** 目录中的一台服务器。 */
 export interface CatalogEntry {
@@ -387,9 +387,8 @@ export class VisibilityRuntime {
     const hidden = new Set(serverNames.filter((name) => !this.isActive(agent, name)));
     const deny = [
       ...new Set([
-        ...this.ctx.tools
-          .schemas()
-          .map((schema) => schema.name)
+        ...readRootTools(this.ctx)
+          .map((tool) => tool.name)
           .filter((name) => {
             const owner = serverOfTool(name, serverNames);
             return owner !== undefined && hidden.has(owner);

@@ -34,6 +34,33 @@ interface ProxyRecord {
   readonly dispose: () => void;
 }
 
+/** 是否为根工具注册表不可用错误。 */
+function isRegistryUnavailable(error: unknown): boolean {
+  return (
+    error instanceof Error && (error as { code?: unknown }).code === 'TOOL_REGISTRY_UNAVAILABLE'
+  );
+}
+
+/** 从根注册表读取当前工具定义；根注册表未就绪时返回空列表。 */
+export function readRootTools(ctx: Context): readonly ToolDefinition[] {
+  try {
+    return ctx.tools.getAll();
+  } catch (error) {
+    if (isRegistryUnavailable(error)) return [];
+    throw error;
+  }
+}
+
+/** 从根注册表按名称读取工具定义；根注册表未就绪时返回 undefined。 */
+function readRootTool(ctx: Context, name: string): ToolDefinition | undefined {
+  try {
+    return ctx.tools.get(name);
+  } catch (error) {
+    if (isRegistryUnavailable(error)) return undefined;
+    throw error;
+  }
+}
+
 /** 从根注册表发现指定内部实例的完整工具定义，键为公开工具名。 */
 export function discoverWorkspaceToolTargets(
   ctx: Context,
@@ -41,7 +68,7 @@ export function discoverWorkspaceToolTargets(
   internalName: string,
 ): Map<string, ToolDefinition> {
   const targets = new Map<string, ToolDefinition>();
-  for (const target of ctx.tools.definitions()) {
+  for (const target of readRootTools(ctx)) {
     const publicName = workspacePublicToolName(serverName, internalName, target.name);
     if (publicName !== undefined) targets.set(publicName, target);
   }
@@ -61,8 +88,7 @@ export function collectWorkspaceInternalToolNames(
           .filter((view) => view.configured)
           .map((view) => view.name)
       : undefined;
-  return ctx.tools
-    .definitions()
+  return readRootTools(ctx)
     .map((tool) => tool.name)
     .filter((toolName) => {
       if (names !== undefined) {
@@ -160,7 +186,7 @@ export class WorkspaceProxyRuntime {
         this.callbacks.currentWorkspaceKey(agent) === route.workspaceKey &&
         this.callbacks.isActive(agent, route) &&
         (this.callbacks.workspaceExists?.(route.workspaceKey) ?? true) &&
-        this.ctx.tools.get(target.name) === target &&
+        readRootTool(this.ctx, target.name) === target &&
         this.callbacks.isGenerationCurrent(route);
       if (!valid) throw new Error(`Stale workspace tool proxy '${publicName}'`);
     };

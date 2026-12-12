@@ -37,11 +37,11 @@ description: "Task list for upgrading DSH dependencies to 0.3.0-rc.1"
 
 **Independent Test**: `pnpm format && pnpm run full-check`（含 `typecheck`、`lint`、`test:code`、`build`、`test:dist`）全部通过，退出码为 0。
 
-- [ ] T004 [P] [US2] 迁移 `ctx.tools.schemas()` 至安全读取 `ctx.tools.getAll()` 并处理 `ToolRegistryUnavailableError` in `src/visibility.ts`
-- [ ] T005 [P] [US2] 迁移 `ctx.tools.definitions()` 至安全读取 `ctx.tools.getAll()` 并处理 `ToolRegistryUnavailableError` in `src/workspace-proxy.ts`
-- [ ] T006 [P] [US2] 更新客户端 React 19 类型（`React.JSX.Element` 等）与 `@deepseek-ai/dsh-client-ui-slots/client` 导入 in `src/client/index.tsx`, `src/client/panel.tsx`, `src/client/server-form.tsx`, `src/client/ui.tsx`, `src/client/locales.ts`
-- [ ] T007 [US2] 更新工具注册表测试模拟与 `/client` 导入以匹配 `ctx.tools.getAll()`/`get()` 与 `ToolRegistryUnavailableError` 行为 in `tests/helpers.ts`, `tests/visibility.test.ts`, `tests/workspace-proxy.test.ts`, `tests/client.test.ts`
-- [ ] T008 [US2] 运行 `pnpm format && pnpm run full-check` 验证类型、lint、源码测试、构建与产物测试
+- [X] T004 [P] [US2] 迁移 `ctx.tools.schemas()` 至安全读取 `ctx.tools.getAll()` 并处理 `ToolRegistryUnavailableError` in `src/visibility.ts`
+- [X] T005 [P] [US2] 迁移 `ctx.tools.definitions()` 至安全读取 `ctx.tools.getAll()` 并处理 `ToolRegistryUnavailableError` in `src/workspace-proxy.ts`
+- [X] T006 [P] [US2] 更新客户端 React 19 类型（`React.JSX.Element` 等）与 `@deepseek-ai/dsh-client-ui-slots/client` 导入 in `src/client/index.tsx`, `src/client/panel.tsx`, `src/client/server-form.tsx`, `src/client/ui.tsx`, `src/client/locales.ts`
+- [X] T007 [US2] 更新工具注册表测试模拟与 `/client` 导入以匹配 `ctx.tools.getAll()`/`get()` 与 `ToolRegistryUnavailableError` 行为 in `tests/helpers.ts`, `tests/visibility.test.ts`, `tests/workspace-proxy.test.ts`, `tests/client.test.ts`
+- [X] T008 [US2] 运行 `pnpm format && pnpm run full-check` 验证类型、lint、源码测试、构建与产物测试
 
 **Checkpoint**: 全部代码、测试与构建产物适配 `0.3.0-rc.1` 并通过 `full-check`。本阶段对应 Commit 2。
 

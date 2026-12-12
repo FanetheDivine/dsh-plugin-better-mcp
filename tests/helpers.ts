@@ -41,9 +41,8 @@ export type FakeCleanupResult = Extract<
 /** Agent-local 工具服务。 */
 export interface FakeAgentTools {
   register(definition: RegisteredTool): () => void;
-  definitions(): readonly RegisteredTool[];
+  getAll(): readonly RegisteredTool[];
   get(name: string): RegisteredTool | undefined;
-  schemas(): Array<Record<string, unknown>>;
   restrict(filter: { allow?: string[]; deny?: string[] }): () => void;
 }
 
@@ -173,7 +172,7 @@ export function makeAgent(id = 'agent-1', cwdOrOptions: string | FakeAgentOption
     },
   };
   let agent: FakeAgent;
-  const definitions = (): readonly RegisteredTool[] => {
+  const getAll = (): readonly RegisteredTool[] => {
     const globals = (agentRoots.get(agent)?.definitions() ?? []).filter((tool) =>
       [...restrictions].every(
         (filter) =>
@@ -207,9 +206,8 @@ export function makeAgent(id = 'agent-1', cwdOrOptions: string | FakeAgentOption
             changed();
           };
         },
-        definitions,
-        get: (name) => definitions().find((tool) => tool.name === name),
-        schemas: () => toolSchemas(definitions()),
+        getAll,
+        get: (name) => getAll().find((tool) => tool.name === name),
         restrict(filter) {
           restrictions.add(filter);
           changed();
@@ -491,16 +489,13 @@ export function makeCtx(options: MockCtxOptions = {}): Context & MockCtxState {
           emit('tools/change');
         };
       },
-      definitions(scope?: FakeAgent) {
-        return scope === undefined ? rawDefinitions() : scope.ctx.tools.definitions();
+      getAll(scope?: FakeAgent) {
+        return scope === undefined ? rawDefinitions() : scope.ctx.tools.getAll();
       },
       get(name: string, scope?: FakeAgent) {
         return scope === undefined
           ? rawDefinitions().find((tool) => tool.name === name)
           : scope.ctx.tools.get(name);
-      },
-      schemas(scope?: FakeAgent) {
-        return toolSchemas(scope === undefined ? rawDefinitions() : scope.ctx.tools.definitions());
       },
       async execute(input: { calls: Array<{ name: string; arguments: string }> }) {
         const call = input.calls[0];
@@ -549,7 +544,7 @@ export function makeCtx(options: MockCtxOptions = {}): Context & MockCtxState {
         const agent = context.agent as FakeAgent | undefined;
         return {
           ...presentation,
-          tools: toolSchemas(agent?.ctx.tools.definitions() ?? rawDefinitions()),
+          tools: toolSchemas(agent?.ctx.tools.getAll() ?? rawDefinitions()),
         };
       },
     },
