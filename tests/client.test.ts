@@ -459,7 +459,7 @@ describe('ServerForm', () => {
     expect(html).toContain('role="combobox"');
     expect(html).toContain('aria-controls="better-mcp-client-id-options"');
     expect(html).toContain('value="Codex"');
-    expect(html).toContain('readonly=""');
+    expect(html).toContain('readOnly=""');
     expect(html).toContain('>DSH</span>');
     expect(html).toContain(zh.oauthClientCodexDetail);
     expect(html).not.toContain('app_EMoamEEZ73f0CkXaXp7hrann');

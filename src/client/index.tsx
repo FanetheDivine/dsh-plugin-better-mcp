@@ -10,8 +10,8 @@ import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client';
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client';
 // Type-only：拉取 sidebar.footer.action 槽位声明。
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client';
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots';
-import { useEffect, useState } from 'react';
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client';
+import { type JSX, useEffect, useState } from 'react';
 
 import { fetchStatus, type PanelSnapshot } from './api.ts';
 

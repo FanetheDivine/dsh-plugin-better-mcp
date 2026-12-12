@@ -138,6 +138,25 @@ describe('工作区工具发现', () => {
     expect([...discovered.keys()]).toEqual(['mcp__foo__bar__read_file']);
     expect(discovered.get('mcp__foo__bar__read_file')).toBe(target);
   });
+
+  it('根注册表不可用时返回空结果，非注册表错误继续抛出', () => {
+    const ctx = makeCtx();
+    const unavailable = Object.assign(new Error('root unavailable'), {
+      code: 'TOOL_REGISTRY_UNAVAILABLE',
+    });
+    const getAll = vi.spyOn(ctx.tools, 'getAll').mockImplementation(() => {
+      throw unavailable;
+    });
+    expect(discoverWorkspaceToolTargets(ctx, 'serena', INTERNAL).size).toBe(0);
+    expect(collectWorkspaceInternalToolNames(ctx, [INTERNAL])).toEqual([]);
+
+    getAll.mockImplementation(() => {
+      throw new Error('unexpected failure');
+    });
+    expect(() => discoverWorkspaceToolTargets(ctx, 'serena', INTERNAL)).toThrow(
+      'unexpected failure',
+    );
+  });
 });
 
 describe('WorkspaceProxyRuntime 差异同步', () => {

@@ -5,6 +5,7 @@
 
 import {
   type ButtonHTMLAttributes,
+  type JSX,
   type ReactNode,
   type RefObject,
   useEffect,

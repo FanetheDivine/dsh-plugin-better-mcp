@@ -3,8 +3,8 @@
  * 表单只收集非密钥字段；客户端密钥经单独的路由写入凭据库。
  */
 
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client';
+import { type JSX, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import type { ServerDefinition } from './api.ts';
 import type { McpKey, NS } from './locales.ts';
 

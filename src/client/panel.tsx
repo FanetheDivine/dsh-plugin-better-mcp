@@ -3,8 +3,8 @@
  * 侧栏弹窗与插件页配置页使用同一个组件。
  */
 
-import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots/client';
+import { type JSX, useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   configureClient,

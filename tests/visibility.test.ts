@@ -91,6 +91,31 @@ describe('默认可见性', () => {
     const own = ctx._registeredTools.filter((tool) => !tool.name.startsWith('mcp__'));
     expect(own.map((tool) => tool.name).sort()).toEqual(['mcp_manage', 'workspace_list']);
   });
+
+  it('根工具注册表未就绪时跳过异常并在 tools/change 后补齐限制', async () => {
+    const agent = makeAgent();
+    const config = { servers: volatile<unknown>(SERVERS) };
+    const ctx = makeCtx({ config });
+    ctx._registeredTools.push(mcpTool('mcp__lazy__search'));
+    ctx._agents.push(agent);
+    let ready = false;
+    const originalGetAll = ctx.tools.getAll.bind(ctx.tools);
+    vi.spyOn(ctx.tools, 'getAll').mockImplementation((scope) => {
+      if (!ready) {
+        throw Object.assign(new Error('no root'), { code: 'TOOL_REGISTRY_UNAVAILABLE' });
+      }
+      return originalGetAll(scope);
+    });
+    apply(ctx, config);
+    await vi.waitFor(() =>
+      expect(ctx._registeredTools.some((tool) => tool.name === 'mcp_manage')).toBe(true),
+    );
+    expect(agent._deny()).toEqual([]);
+
+    ready = true;
+    ctx._emit('tools/change');
+    await vi.waitFor(() => expect(agent._deny()).toEqual(['mcp__lazy__search']));
+  });
 });
 
 describe('mcp_manage', () => {
