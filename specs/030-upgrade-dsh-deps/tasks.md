@@ -53,10 +53,10 @@ description: "Task list for upgrading DSH dependencies to 0.3.0-rc.1"
 
 **Independent Test**: `real-device-test` 后端与浏览器用例在 `0.3.0-rc.1` 上全部通过，且 `pnpm format && pnpm run full-check` 通过。
 
-- [ ] T009 [P] 更新实机测试脚本中移除的 `ctx.tools.schemas()` 为 `getAll()` in `.dsh/skills/real-device-test/scripts/mcp-cases.mjs`, `.dsh/skills/real-device-test/scripts/visibility-cases.mjs`
-- [ ] T010 [P] 更新版本相关开发者文档与更新记录 in `docs/host-service-dependencies.md`, `docs/known-risks.md`, `docs/development.md`, `CHANGELOG.md`
-- [ ] T011 运行 `pnpm format && pnpm run full-check` 确保更新后构建产物最新
-- [ ] T012 执行 `real-device-test`（`setup-env.sh`、`mcp-cases.mjs`、`run-test.mjs`、`gui-up.sh`、`mcp-browser-cases.mjs`）并将实机结果写入 `specs/030-upgrade-dsh-deps/real-device-report.md`，清理临时 profile 与 `/tmp/dsh-check`
+- [X] T009 [P] 更新实机测试脚本中移除的 `ctx.tools.schemas()` 为 `getAll()` in `.dsh/skills/real-device-test/scripts/mcp-cases.mjs`, `.dsh/skills/real-device-test/scripts/visibility-cases.mjs`
+- [X] T010 [P] 更新版本相关开发者文档与更新记录 in `docs/host-service-dependencies.md`, `docs/known-risks.md`, `docs/development.md`, `CHANGELOG.md`
+- [X] T011 运行 `pnpm format && pnpm run full-check` 确保更新后构建产物最新
+- [X] T012 执行 `real-device-test`（`setup-env.sh`、`mcp-cases.mjs`、`run-test.mjs`、`gui-up.sh`、`mcp-browser-cases.mjs`）并将实机结果写入 `specs/030-upgrade-dsh-deps/real-device-report.md`，清理临时 profile 与 `/tmp/dsh-check`
 
 **Checkpoint**: 实机测试通过、文档同步完成且工作区干净。本阶段对应 Commit 3。
 

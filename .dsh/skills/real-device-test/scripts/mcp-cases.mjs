@@ -67,7 +67,7 @@ await check('M1 插件激活', () => {
 await check('M2 工具可见', () => {
   const names = app
     .get('tools')
-    .schemas()
+    .getAll()
     .map((tool) => tool.name);
   assert(names.includes('mcp_manage'), '缺少 mcp_manage');
   for (const name of ['mcp_servers', 'mcp_call']) assert(!names.includes(name), `多余 ${name}`);

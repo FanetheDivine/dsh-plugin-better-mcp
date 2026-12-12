@@ -3,14 +3,16 @@
 ## 宿主版本
 
 - `@deepseek-ai/dsh-*` 处于 rc 阶段，接口可能在版本间变化。
-- 插件依赖的 `dsh-*` 版本应与运行它的 DSH 版本一致。
+- 插件依赖的 `dsh-*` 版本应与运行它的 DSH 版本一致；当前固定为 `0.3.0-rc.1`。
 - 实机测试按 `@deepseek-ai/dsh-agent` 的版本选择宿主，版本不一致时安装到 `~/.dsh-local/dsh-<版本>`。
+- 仅更新 `package.json` 并运行 `pnpm install` 时，`pnpm-lock.yaml` 可能保留旧版传递 `peerDependencies` 并引发子依赖多版本并存。
+- 版本、传递依赖校验与列入规则见[宪章](../.specify/memory/constitution.md)原则 I。
 
 ## 安装 rc 依赖
 
 pnpm 的 minimum release age 策略会拒绝发布时间过短的包。
 
-- `@deepseek-ai/dsh-*` 依赖未列入 `minimumReleaseAgeExclude` 时，`pnpm install` 失败。
+- `@deepseek-ai/dsh-*` 及相关传递依赖未列入 `minimumReleaseAgeExclude` 时，`pnpm install` 失败。
 - 列入规则见[宪章](../.specify/memory/constitution.md)原则 I。
 
 ## 共享宿主实例

@@ -1,5 +1,13 @@
 <!--
 Sync Impact Report
+- Version change: 3.0.0 → 3.1.0
+- Modified principles:
+  - I. 宿主依赖版本：补充升级 DSH 依赖时一并更新并校验 `pnpm-lock.yaml` 中传递依赖与传递 `peerDependencies` 的硬约束，并将传递依赖纳入 `minimumReleaseAgeExclude` 范围
+- Added sections: 无
+- Removed sections: 无
+- Follow-up TODOs: 无
+
+Previous report
 - Version change: 2.1.0 → 3.0.0
 - Modified principles:
   - I. 宿主契约 → I. 宿主依赖版本：只保留依赖版本规则，以同版本 `@deepseek-ai/dsh-agent` 为准
@@ -26,9 +34,10 @@ Sync Impact Report
 
 - `@deepseek-ai/dsh-*` 依赖 MUST 锁定为同一个确切版本，版本号与 `@deepseek-ai/dsh-agent` 相同。
 - cordis 子包与其他 `@deepseek-ai/*` 依赖 MUST 使用该宿主发布在 `dependencies` 中声明的版本。
-- 每个 `@deepseek-ai/dsh-*` 依赖 MUST 以 `<包名>@<版本>` 列入 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude`。
+- 升级 DSH 依赖时 MUST 一并更新并校验 `pnpm-lock.yaml` 中的传递依赖与传递 `peerDependencies`，确保全部 `@deepseek-ai/*` 满足目标版本范围且保持版本唯一。
+- 每个 `@deepseek-ai/dsh-*` 依赖与锁定的 `@deepseek-ai/*` 传递依赖 MUST 以 `<包名>@<版本>` 列入 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude`。
 
-理由：插件与宿主共享同一份实例，版本错位会产生第二份实例或接口不匹配。`dsh-*` 处于 rc 阶段，未列入 `minimumReleaseAgeExclude` 时 `pnpm install` 失败。
+理由：插件与宿主共享同一份实例，版本错位会产生第二份实例或接口不匹配。仅修改 `package.json` 后执行安装可能遗留旧版传递 `peerDependencies`，导致子依赖多版本并存。`dsh-*` 处于 rc 阶段，未列入 `minimumReleaseAgeExclude` 时 `pnpm install` 失败。
 
 ### II. 测试同步（不可协商）
 
@@ -129,4 +138,4 @@ Sync Impact Report
   - PATCH：措辞澄清。
 - `/speckit-plan` 的 Constitution Check 与 `/speckit-analyze` MUST 逐条核对本宪章。
 
-**Version**: 3.0.0 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-11-18
+**Version**: 3.1.0 | **Ratified**: 2026-11-17 | **Last Amended**: 2026-12-12

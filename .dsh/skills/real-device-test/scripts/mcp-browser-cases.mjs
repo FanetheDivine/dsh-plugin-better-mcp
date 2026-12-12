@@ -29,6 +29,11 @@ const check = async (label, fn) => {
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const pageErrors = [];
+page.on('pageerror', (err) => pageErrors.push(err.message));
+page.on('console', (msg) => {
+  if (msg.type() === 'error') pageErrors.push(msg.text());
+});
 page.on('dialog', (dialog) => dialog.accept());
 await page.goto(url, { waitUntil: 'domcontentloaded' });
 
@@ -54,22 +59,21 @@ await check('B1 侧栏入口与面板', async () => {
   const button = page.getByRole('button', { name: /MCP/ }).first();
   await button.waitFor({ timeout: 15000 });
   await button.click();
-  const dialog = page.getByRole('dialog');
-  await dialog.waitFor({ timeout: 8000 });
-  const text = await dialog.innerText();
+  const panel = page.getByTestId('better-mcp-panel');
+  await panel.waitFor({ timeout: 10000 });
+  const text = await panel.innerText();
   if (!text.includes('MCP')) throw new Error(`unexpected panel text: ${text.slice(0, 120)}`);
-  return { hasAdd: text.includes('新增服务器') || text.includes('Add server') };
+  return { hasAdd: text.includes('新增 MCP') || text.includes('Add MCP') };
 });
 
 await check('B2 新增服务器写入配置', async () => {
-  await click(['新增服务器', 'Add server']);
+  await click(['新增 MCP', 'Add MCP']);
   const form = page.getByTestId('better-mcp-form');
   await form.waitFor({ timeout: 5000 });
-  await form.locator('input').first().fill('ui-smoke');
-  await form.locator('textarea').first().fill('UI smoke server');
-  await form.locator('select').first().selectOption('streamable-http');
-  await form.locator('input').nth(1).fill('https://example.invalid/mcp');
-  await form.locator('select').nth(1).selectOption('none');
+  await form.locator('input[name="name"]').fill('ui-smoke');
+  await form.locator('textarea[name="description"]').fill('UI smoke server');
+  await form.locator('select[name="transport"]').selectOption('streamable-http');
+  await form.locator('input[name="url"]').fill('https://example.invalid/mcp');
   await click(['保存', 'Save']);
   await page.getByTestId('better-mcp-server-ui-smoke').waitFor({ timeout: 10000 });
   if (!readFileSync(join(root, 'cordis.patch.yml'), 'utf8').includes('ui-smoke')) {
@@ -80,6 +84,9 @@ await check('B2 新增服务器写入配置', async () => {
 await check('B3 删除服务器', async () => {
   const row = page.getByTestId('better-mcp-server-ui-smoke');
   await row.getByRole('button', { name: /删除|Delete/ }).click();
+  const modal = page.getByTestId('better-mcp-delete-modal');
+  await modal.waitFor({ timeout: 5000 });
+  await modal.getByRole('button', { name: /^(删除|Delete)$/ }).click();
   await row.waitFor({ state: 'detached', timeout: 10000 });
   if (readFileSync(join(root, 'cordis.patch.yml'), 'utf8').includes('ui-smoke')) {
     throw new Error('profile patch still contains ui-smoke');
@@ -87,18 +94,18 @@ await check('B3 删除服务器', async () => {
 });
 
 await check('B4 插件页配置入口', async () => {
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(300);
   await click(['插件', 'Plugins']);
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1000);
   await page.getByText(TITLE, { exact: true }).first().click();
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1000);
   const configure = page.getByRole('button', { name: new RegExp(`^配置 ${TITLE}$|^Configure `) });
   await configure.waitFor({ timeout: 15000 });
   await configure.click();
   const panel = page.getByTestId('better-mcp-panel');
   await panel.waitFor({ timeout: 15000 });
   if (!(await panel.innerText()).includes('MCP')) throw new Error('unexpected config page');
+  if (pageErrors.length > 0)
+    throw new Error(`browser console/page errors: ${pageErrors.join(' | ')}`);
 });
 
 await page

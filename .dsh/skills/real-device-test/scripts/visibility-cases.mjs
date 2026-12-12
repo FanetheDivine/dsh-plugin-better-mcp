@@ -68,10 +68,18 @@ async function check(label, fn) {
 
 /** 用 mock 模型创建会话。 */
 async function create(id) {
+  const presets = app.get('agentPresets');
   const h = await app.agents.create({
     sessionId: `${id}-${RUN}`,
     meta: { cwd: REPO },
     agentOptions: { provider: 'mock', model: 'mock-model' },
+    ...(presets
+      ? {
+          setup: async (ctx) => {
+            await presets.mount(ctx);
+          },
+        }
+      : {}),
   });
   handles.push(h);
   return h.agent;
@@ -119,7 +127,7 @@ const reminders = (call) =>
 const globalTools = () =>
   app
     .get('tools')
-    .schemas()
+    .getAll()
     .map((tool) => tool.name)
     .filter((name) => name.startsWith(`mcp__${SERVER}__`));
 
@@ -204,14 +212,25 @@ await check('V6 状态不变的步骤不写提醒', async () => {
 });
 
 await check('V7 压缩后补写完整目录', async () => {
-  const compaction = app.get('compaction');
-  assert(compaction, 'profile 未挂载 compaction 后端');
   const agent = await create('v7-compact');
   await turn(agent, 'MCP_TOOLS');
   const before = catalogs(agent).length;
   await agent.whenIdle();
-  const result = await compaction.compactNow(agent, new AbortController().signal);
-  assert(result, '压缩没有生效，会话历史太短');
+  const signal = new AbortController().signal;
+  const compaction = app.get('compaction');
+  if (compaction !== undefined) {
+    const result = await compaction.compactNow(agent, signal);
+    assert(result, '压缩没有生效，会话历史太短');
+  } else {
+    const commands = app.get('commands');
+    assert(commands, 'profile 未挂载 compaction 或 commands 后端');
+    const execution = await commands.execute(agent, '/compact', [], signal);
+    assert.equal(
+      execution?.result.kind,
+      'success',
+      `压缩失败：${execution?.result.text ?? 'no command'}`,
+    );
+  }
   const surface = new Set(agent.session.surface.nodes);
   const stillVisible = events(agent).some(
     (event) =>
