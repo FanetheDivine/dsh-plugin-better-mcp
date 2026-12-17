@@ -16,9 +16,9 @@
 
 ## Phase 2: Skill 与 AGENTS 同步
 
-- [ ] T006 [P] 同步 `.dsh/skills/speckit-*` 为模板最新版，新增 `speckit-intake`，front matter 使用本仓库作者与本地来源
-- [ ] T007 [P] 更新 `AGENTS.md`：主工作区可恢复操作、开发流程主流程表、issue 说明与提交规则，保留项目说明与文档索引
-- [ ] T008 运行 `pnpm format && pnpm check`，提交本阶段
+- [x] T006 [P] 同步 `.dsh/skills/speckit-*` 为模板最新版，新增 `speckit-intake`，front matter 使用本仓库作者与本地来源
+- [x] T007 [P] 更新 `AGENTS.md`：主工作区可恢复操作、开发流程主流程表、issue 说明与提交规则，保留项目说明与文档索引
+- [x] T008 运行 `pnpm format && pnpm check`，提交本阶段
 
 ## Phase 3: 宪章与文档同步
 
