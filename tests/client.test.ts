@@ -11,10 +11,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { PanelSnapshot } from '../src/client/api.ts';
+import * as clientEntry from '../src/client/index.tsx';
 import {
   apply,
   hasPendingAuthorization,
-  inject,
   openPluginConfig,
   PACKAGE_NAME,
   ROW_ID,
@@ -42,7 +42,7 @@ import {
   valuesFromDefinition,
 } from '../src/client/server-form.tsx';
 import { CLIENT_STYLES } from '../src/client/ui.tsx';
-import { makeClientCtx, translate } from './helpers.ts';
+import { type ClientServiceName, makeClientCtx, translate } from './helpers.ts';
 
 /** 带合法名称与地址的表单值。 */
 function values(overrides: Partial<ServerFormValues> = {}): ServerFormValues {
@@ -74,9 +74,18 @@ function renderConfigPage(view: 'summary' | 'page', dict: Record<string, string>
   );
 }
 
+const ALL_SERVICES: ClientServiceName[] = ['slots', 'locale', 'pluginNavigation'];
+
 describe('前端入口', () => {
-  it('声明客户端服务与插件行键', () => {
-    expect(inject).toEqual(['slots', 'locale', 'pluginNavigation']);
+  it('不声明必需服务，按功能分三组等待各自用到的服务', () => {
+    expect('inject' in clientEntry).toBe(false);
+    const ctx = makeClientCtx();
+    apply(ctx);
+    expect(ctx._injectGroups).toEqual([
+      ['locale'],
+      ['slots', 'locale', 'pluginNavigation'],
+      ['slots', 'locale'],
+    ]);
     expect(PACKAGE_NAME).toBe('dsh-plugin-better-mcp');
     expect(ROW_ID).toBe('better-mcp');
     expect(ROW_KEY).toBe('dsh-plugin-better-mcp#better-mcp');
@@ -180,6 +189,110 @@ describe('前端入口', () => {
     expect(render(true)).toContain('title="MCP 服务器：存在待鉴权 MCP"');
     expect(render(true)).toContain('aria-label="MCP 服务器：存在待鉴权 MCP"');
     expect(render(false)).not.toContain('data-attention="true"');
+  });
+});
+
+/** 某组服务可用时应注册的内容。 */
+function expectedRegistrations(services: ClientServiceName[]) {
+  const has = (...names: ClientServiceName[]) => names.every((name) => services.includes(name));
+  return {
+    dictionary: has('locale'),
+    sidebar: has('slots', 'locale', 'pluginNavigation'),
+    configPage: has('slots', 'locale'),
+  };
+}
+
+/** 读取当前生效的注册内容。 */
+function activeRegistrations(ctx: ReturnType<typeof makeClientCtx>) {
+  const slotNames = [...ctx._activeSlots].map((entry) => entry.options.name);
+  return {
+    dictionary: ctx._activeLocales.size === 1,
+    sidebar: slotNames.includes('sidebar.footer.action'),
+    configPage: slotNames.includes('plugins.row.config'),
+  };
+}
+
+/** 三个服务各有或无的全部 8 种组合。 */
+const COMBINATIONS: ClientServiceName[][] = Array.from({ length: 8 }, (_, mask) =>
+  ALL_SERVICES.filter((_name, index) => (mask >> index) & 1),
+);
+
+describe('前端服务可选', () => {
+  it.each(COMBINATIONS.map((services) => [services]))(
+    '服务 %j 可用时启用成功，注册内容与可用性一一对应',
+    (services) => {
+      const ctx = makeClientCtx({ services });
+      expect(() => apply(ctx)).not.toThrow();
+      expect(activeRegistrations(ctx)).toEqual(expectedRegistrations(services));
+    },
+  );
+
+  it('pluginNavigation 晚就绪后侧栏动作自动注册', () => {
+    const ctx = makeClientCtx({ services: ['slots', 'locale'] });
+    apply(ctx);
+    expect(activeRegistrations(ctx)).toEqual({
+      dictionary: true,
+      sidebar: false,
+      configPage: true,
+    });
+
+    ctx._grant('pluginNavigation');
+    expect(activeRegistrations(ctx)).toEqual({
+      dictionary: true,
+      sidebar: true,
+      configPage: true,
+    });
+    expect(ctx._activeSlots.size).toBe(2);
+    expect(ctx._activeLocales.size).toBe(1);
+  });
+
+  it('服务撤掉后只清理依赖它的功能，重新就绪后重新注册且不重复', () => {
+    const ctx = makeClientCtx();
+    apply(ctx);
+    expect(activeRegistrations(ctx)).toEqual({
+      dictionary: true,
+      sidebar: true,
+      configPage: true,
+    });
+
+    ctx._revoke('pluginNavigation');
+    expect(activeRegistrations(ctx)).toEqual({
+      dictionary: true,
+      sidebar: false,
+      configPage: true,
+    });
+    expect(ctx._activeSlots.size).toBe(1);
+
+    ctx._grant('pluginNavigation');
+    expect(activeRegistrations(ctx)).toEqual({
+      dictionary: true,
+      sidebar: true,
+      configPage: true,
+    });
+    expect(ctx._activeSlots.size).toBe(2);
+    expect(ctx._activeLocales.size).toBe(1);
+  });
+
+  it('locale 撤掉后三项功能都被清理，恢复后重新注册', () => {
+    const ctx = makeClientCtx();
+    apply(ctx);
+    ctx._revoke('locale');
+    expect(activeRegistrations(ctx)).toEqual({
+      dictionary: false,
+      sidebar: false,
+      configPage: false,
+    });
+    expect(ctx._activeSlots.size).toBe(0);
+    expect(ctx._activeLocales.size).toBe(0);
+
+    ctx._grant('locale');
+    expect(activeRegistrations(ctx)).toEqual({
+      dictionary: true,
+      sidebar: true,
+      configPage: true,
+    });
+    expect(ctx._activeSlots.size).toBe(2);
+    expect(ctx._activeLocales.size).toBe(1);
   });
 });
 

@@ -1,10 +1,9 @@
 ---
 name: speckit-worktree-create
 description: Create a <type>/<NNN>-<short-name> branch in a nested worktree at worktrees/<NNN>-<name>
-compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: dsh-plugin-template
-  source: worktree:commands/speckit.worktree.create.md
+  author: dsh-plugin-better-mcp
+  source: local
 ---
 
 # Create Feature Worktree
@@ -19,8 +18,8 @@ directory and files are created by the core `/speckit-specify` workflow afterwar
 $ARGUMENTS
 ```
 
-You **MUST** consider the user input before proceeding (if not empty). When invoked as the
-`before_specify` hook, the input is the feature description given to `/speckit-specify`.
+You **MUST** consider the user input before proceeding (if not empty). The input is the feature
+description.
 
 ## Steps
 
@@ -31,21 +30,20 @@ You **MUST** consider the user input before proceeding (if not empty). When invo
 2. **Generate a short name** (2-4 words, kebab-case, action-noun form, keep technical terms),
    e.g. "Fix payment processing timeout bug" → `payment-timeout`. Do not repeat the type in it.
 
-3. **Sync the primary checkout at the start of the Spec Kit flow.** Before `/speckit-specify`,
-   determine `MAIN_WORKTREE` from the first `worktree` line of `git worktree list --porcelain`.
-   Record its current commit as `BEFORE_COMMIT`, then run:
+3. **Sync the primary checkout.** Run from the repository root or any worktree:
 
-   ```bash
-   test "$(git -C "$MAIN_WORKTREE" symbolic-ref --short HEAD)" = main &&
-   test -z "$(git -C "$MAIN_WORKTREE" status --porcelain)" &&
-   git -C "$MAIN_WORKTREE" fetch origin main &&
-   git -C "$MAIN_WORKTREE" merge-base --is-ancestor main origin/main &&
-   git -C "$MAIN_WORKTREE" pull --ff-only origin main
+   ```
+   .specify/scripts/sync-main.sh --json
    ```
 
-   The primary checkout must be on `main`, clean, and an ancestor of `origin/main`. Stop and report
-   the failed command when any check, fetch, or pull fails. Record the resulting commit as
-   `MAIN_COMMIT` and set `UPDATED` by comparing it with `BEFORE_COMMIT`.
+   The script fast-forwards the primary checkout's `main` to `origin/main` with `git fetch` and
+   `git pull --ff-only`. Parse `MAIN_COMMIT` and `UPDATED` from the JSON output.
+
+   - Exit 0: `main` equals `origin/main`; continue.
+   - Exit 2: the primary checkout is not on `main`, has changes, or has commits not on
+     `origin/main`. Stop, report the stderr reason and ask the user to fix the primary checkout.
+     Do not create a worktree.
+   - Exit 1: report the error and stop. Do not create a worktree.
 
    Run this step in every case, including when the session is already inside a feature worktree.
 
@@ -59,7 +57,7 @@ You **MUST** consider the user input before proceeding (if not empty). When invo
    no branch left behind.
 
    ```
-   .specify/extensions/worktree/scripts/bash/create-worktree.sh --json --type "<type>" --short-name "<short-name>"
+   .specify/scripts/create-worktree.sh --json --type "<type>" --short-name "<short-name>"
    ```
 
    - Do NOT create the worktree with a host-native worktree tool: that path skips the claim push.
@@ -71,15 +69,14 @@ You **MUST** consider the user input before proceeding (if not empty). When invo
    - If creation fails, stop and report the error. Do not retry by hand or continue without a
      confirmed result.
 
-5. **Hand back to `/speckit-specify`** with the following values:
-   - `SPECIFY_FEATURE_DIRECTORY = FEATURE_DIRECTORY` (`specs/<NNN>-<short-name>`) — treat as
-     explicitly provided so the spec directory, feature number and branch all share one name.
-   - The spec and all subsequent Spec Kit artifacts (`plan.md`, `tasks.md`) MUST be written inside
-     `WORKTREE_PATH` (not the primary checkout), because `WORKTREE_PATH` is an independent
-     checkout on `BRANCH_NAME`. If the agent can change its working directory, do so now;
-     otherwise proceed and ensure every file path is relative to `WORKTREE_PATH`.
+5. **Hand back to `/speckit-specify`**:
+
+   - Change the session working directory to `WORKTREE_PATH` if you can; otherwise ensure every
+     file path is relative to `WORKTREE_PATH`.
+   - Run `/speckit-specify` with the feature description. It takes the feature directory from the
+     current branch, so the spec directory, feature number and branch share one name.
 
 ## Output
 
 Report `BRANCH_NAME`, `WORKTREE_PATH`, `FEATURE_DIRECTORY`, `CLAIMED` and the primary checkout's
-`MAIN_COMMIT` and `UPDATED` in one short block, then continue with the calling workflow.
+`MAIN_COMMIT` and `UPDATED` in one short block, then continue with `/speckit-specify`.

@@ -6,14 +6,14 @@
 - 插件依赖的 `dsh-*` 版本应与运行它的 DSH 版本一致；当前固定为 `0.3.0-rc.1`。
 - 实机测试按 `@deepseek-ai/dsh-agent` 的版本选择宿主，版本不一致时安装到 `~/.dsh-local/dsh-<版本>`。
 - 仅更新 `package.json` 并运行 `pnpm install` 时，`pnpm-lock.yaml` 可能保留旧版传递 `peerDependencies` 并引发子依赖多版本并存。
-- 版本、传递依赖校验与列入规则见[宪章](../.specify/memory/constitution.md)原则 I。
+- 版本、传递依赖校验与列入规则见[宪章](../.specify/constitution.md)原则 I。
 
 ## 安装 rc 依赖
 
 pnpm 的 minimum release age 策略会拒绝发布时间过短的包。
 
 - `@deepseek-ai/dsh-*` 及相关传递依赖未列入 `minimumReleaseAgeExclude` 时，`pnpm install` 失败。
-- 列入规则见[宪章](../.specify/memory/constitution.md)原则 I。
+- 列入规则见[宪章](../.specify/constitution.md)原则 I。
 
 ## 共享宿主实例
 
@@ -67,6 +67,8 @@ pnpm 的 minimum release age 策略会拒绝发布时间过短的包。
 - 配置被更高层覆盖时保存返回 409，配置保持不变。
 - 删除服务器会清除授权与客户端密钥，无法撤销。
 - 前端依赖宿主的 `sidebar.footer.action` 与 `plugins.row.config` 槽位；宿主调整槽位后入口消失。
+- 前端服务可选：缺失服务对应的功能静默跳过。`pluginNavigation` 缺失时侧栏动作不注册，配置页仍可通过其他入口打开。
+- `ctx.inject` 回调在服务变化时重跑；回调内未经 `ctx.effect` 登记的资源不会清理，会重复注册。
 - 客户端依赖版本与宿主不一致时，槽位或 locale 服务可能不可用。
 
 ## 严格配置
