@@ -887,24 +887,13 @@ describe('主题样式', () => {
     );
   });
 
-  it('待授权 SVG 图标使用警告色投影呼吸，并在减少动效时停用', () => {
+  it('待鉴权侧栏图标使用纯警告色前景色，无呼吸动画与投影', () => {
     expect(CLIENT_STYLES).toMatch(
-      /\.better-mcp-sidebar-action\[data-attention='true'\]\s*\{[^}]*var\(--dsw-alias-state-warn-primary\)/,
+      /\.better-mcp-sidebar-action\[data-attention='true'\]\s*\{[^}]*color:\s*var\(--dsw-alias-state-warn-primary\)/,
     );
-    expect(CLIENT_STYLES).toMatch(
-      /\.better-mcp-sidebar-action\[data-attention='true'\] svg\s*\{[^}]*animation:\s*better-mcp-auth-breath/,
-    );
-    const breath = CLIENT_STYLES.slice(
-      CLIENT_STYLES.indexOf('@keyframes better-mcp-auth-breath'),
-      CLIENT_STYLES.indexOf('[data-sidebar-collapsed]'),
-    );
-    expect(breath).toContain('drop-shadow');
-    expect(breath).toContain('color: var(--dsw-alias-label-primary)');
-    expect(breath).toContain('color: var(--dsw-alias-state-warn-primary)');
-    expect(breath).not.toContain('box-shadow');
-    expect(CLIENT_STYLES).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.better-mcp-sidebar-action\[data-attention='true'\] svg\s*\{[^}]*animation:\s*none;/,
-    );
+    expect(CLIENT_STYLES).not.toContain('better-mcp-auth-breath');
+    expect(CLIENT_STYLES).not.toContain('drop-shadow');
+    expect(CLIENT_STYLES).not.toMatch(/\.better-mcp-sidebar-action\[data-attention='true'\] svg\b/);
   });
 });
 

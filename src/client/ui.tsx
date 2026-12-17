@@ -326,20 +326,6 @@ export const CLIENT_STYLES = String.raw`
 .better-mcp-sidebar-action[data-attention='true'] {
   color: var(--dsw-alias-state-warn-primary);
 }
-.better-mcp-sidebar-action[data-attention='true'] svg {
-  animation: better-mcp-auth-breath 2.4s ease-in-out infinite;
-}
-@keyframes better-mcp-auth-breath {
-  0%,
-  100% {
-    color: var(--dsw-alias-label-primary);
-    filter: drop-shadow(0 0 0 color-mix(in srgb, var(--dsw-alias-state-warn-primary) 0%, transparent));
-  }
-  50% {
-    color: var(--dsw-alias-state-warn-primary);
-    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--dsw-alias-state-warn-primary) 90%, transparent));
-  }
-}
 [data-sidebar-collapsed] [class*="footerActions"]:has(.better-mcp-entry[data-rail='rail']) {
   flex-direction: column;
   align-items: center;
@@ -1049,9 +1035,6 @@ select.better-mcp-input {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .better-mcp-sidebar-action[data-attention='true'] svg {
-    animation: none;
-  }
   .better-mcp-switch-thumb {
     transition: none;
   }

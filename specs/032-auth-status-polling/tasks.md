@@ -22,8 +22,8 @@ description: "待鉴权图标纯警告色与 10 秒状态轮询实施任务"
 
 **Independent Test**: 运行 `tests/client.test.ts` 的主题样式测试，验证 `.better-mcp-sidebar-action[data-attention='true']` 使用 `--dsw-alias-state-warn-primary` 且不存在 `better-mcp-auth-breath` 与 `drop-shadow`。
 
-- [ ] T001 [US1] 更新 `tests/client.test.ts` 中的侧栏待鉴权样式断言，验证纯警告色前景色且不含呼吸动画与投影滤镜
-- [ ] T002 [US1] 在 `src/client/ui.tsx` 移除 `.better-mcp-sidebar-action[data-attention='true'] svg` 动画、`@keyframes better-mcp-auth-breath` 与对应的 `prefers-reduced-motion` 规则，保留纯警告色前景色
+- [X] T001 [US1] 更新 `tests/client.test.ts` 中的侧栏待鉴权样式断言，验证纯警告色前景色且不含呼吸动画与投影滤镜
+- [X] T002 [US1] 在 `src/client/ui.tsx` 移除 `.better-mcp-sidebar-action[data-attention='true'] svg` 动画、`@keyframes better-mcp-auth-breath` 与对应的 `prefers-reduced-motion` 规则，保留纯警告色前景色
 
 **Checkpoint**: 侧栏待鉴权入口以纯警告色静止显示，样式测试通过
 
