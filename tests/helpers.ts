@@ -789,25 +789,139 @@ export interface ClientSlotRegistration {
   component: unknown;
 }
 
+/** 客户端服务名。 */
+export type ClientServiceName = 'slots' | 'locale' | 'pluginNavigation';
+
+/** 全部客户端服务名。 */
+const CLIENT_SERVICES: ClientServiceName[] = ['slots', 'locale', 'pluginNavigation'];
+
 /** 客户端 ctx 模拟的观测字段。 */
 export interface MockClientState {
   _localeRegistrations: ClientLocaleRegistration[];
   _slotInjections: string[];
   _slotRegistrations: ClientSlotRegistration[];
+  /** 当前未被清理的字典注册。 */
+  _activeLocales: Set<ClientLocaleRegistration>;
+  /** 当前未被清理的槽位注册。 */
+  _activeSlots: Set<ClientSlotRegistration>;
   _effects: string[];
+  /** `ctx.inject` 声明过的依赖组，按调用顺序。 */
+  _injectGroups: string[][];
+  /** 让服务变为可用，并加载依赖已齐的组。 */
+  _grant(...names: ClientServiceName[]): void;
+  /** 撤掉服务，并卸载依赖它的组。 */
+  _revoke(...names: ClientServiceName[]): void;
   _dispose(): void;
 }
 
-/** 构造客户端 ctx 模拟。 */
-export function makeClientCtx(): Context & MockClientState {
-  const state = {
-    _localeRegistrations: [] as ClientLocaleRegistration[],
-    _slotInjections: [] as string[],
-    _slotRegistrations: [] as ClientSlotRegistration[],
-    _effects: [] as string[],
+/** 一个 `ctx.inject` 依赖组的运行态。 */
+interface InjectGroup {
+  deps: ClientServiceName[];
+  callback: (ctx: unknown) => unknown;
+  disposers: Array<() => void>;
+  active: boolean;
+}
+
+/**
+ * 构造客户端 ctx 模拟：记录 locale.register、slots.inject、slots.register 与 effect。
+ * 服务可用性可变：`ctx.inject` 在依赖全部可用时执行回调，服务撤掉时清理该组，
+ * 重新就绪时再次执行。不可用服务的直接访问抛错，与 cordis 一致。
+ * @param options.services - 初始可用的服务，默认全部可用。
+ */
+export function makeClientCtx(
+  options: { services?: ClientServiceName[] } = {},
+): Context & MockClientState {
+  const available = new Set<string>(options.services ?? CLIENT_SERVICES);
+  const groups: InjectGroup[] = [];
+  const state: MockClientState = {
+    _localeRegistrations: [],
+    _slotInjections: [],
+    _slotRegistrations: [],
+    _activeLocales: new Set(),
+    _activeSlots: new Set(),
+    _effects: [],
+    _injectGroups: [],
+    _grant(...names) {
+      for (const name of names) available.add(name);
+      for (const group of groups) load(group);
+    },
+    _revoke(...names) {
+      for (const name of names) available.delete(name);
+      for (const group of groups) {
+        if (group.deps.some((dep) => !available.has(dep))) unload(group);
+      }
+    },
+    _dispose() {
+      for (const disposer of effectDisposers.splice(0)) disposer();
+    },
   };
   const effectDisposers: Array<() => void> = [];
   const noop = () => true;
+  /** 访问不可用服务时抛错。 */
+  const require = <T>(name: ClientServiceName, value: T): T => {
+    if (!available.has(name)) throw new Error(`cannot get required service "${name}"`);
+    return value;
+  };
+  const localeService = {
+    register(ns: string, dicts: Record<string, Record<string, string>>) {
+      const entry = { ns, dicts };
+      state._localeRegistrations.push(entry);
+      state._activeLocales.add(entry);
+      return () => state._activeLocales.delete(entry);
+    },
+  };
+  const slotsService = {
+    inject(name: string, fn: () => unknown) {
+      state._slotInjections.push(name);
+      const disposer = fn();
+      return typeof disposer === 'function' ? disposer : noop;
+    },
+    register(options: Record<string, unknown>, component: unknown) {
+      const entry = { options, component };
+      state._slotRegistrations.push(entry);
+      state._activeSlots.add(entry);
+      return () => state._activeSlots.delete(entry);
+    },
+  };
+  const pluginNavigationService = {
+    openBundle: () => undefined,
+  };
+
+  /** 依赖全部可用且尚未加载的组加载一次。 */
+  const load = (group: InjectGroup) => {
+    if (group.active || !group.deps.every((dep) => available.has(dep))) return;
+    group.active = true;
+    // 子 ctx：effect 与槽位注入的清理归入该组，随组卸载
+    const child = Object.create(ctx) as typeof ctx;
+    Object.defineProperties(child, {
+      effect: {
+        value(fn: () => unknown, label?: string) {
+          state._effects.push(label ?? '');
+          const disposer = fn();
+          if (typeof disposer === 'function') group.disposers.push(disposer as () => void);
+          return typeof disposer === 'function' ? disposer : noop;
+        },
+      },
+      slots: {
+        value: {
+          ...slotsService,
+          inject(name: string, fn: () => unknown) {
+            const disposer = slotsService.inject(name, fn);
+            group.disposers.push(disposer as () => void);
+            return disposer;
+          },
+        },
+      },
+    });
+    group.callback(child);
+  };
+  /** 卸载一组并执行其清理。 */
+  const unload = (group: InjectGroup) => {
+    if (!group.active) return;
+    group.active = false;
+    for (const disposer of group.disposers.splice(0).reverse()) disposer();
+  };
+
   const ctx = {
     effect(fn: () => unknown, label?: string) {
       state._effects.push(label ?? '');
@@ -815,29 +929,30 @@ export function makeClientCtx(): Context & MockClientState {
       if (typeof disposer === 'function') effectDisposers.push(disposer as () => void);
       return typeof disposer === 'function' ? disposer : noop;
     },
-    locale: {
-      register(ns: string, dicts: Record<string, Record<string, string>>) {
-        state._localeRegistrations.push({ ns, dicts });
-        return noop;
-      },
+    inject(deps: string[], callback: (ctx: unknown) => unknown) {
+      state._injectGroups.push([...deps]);
+      const group: InjectGroup = {
+        deps: [...deps] as ClientServiceName[],
+        callback,
+        disposers: [],
+        active: false,
+      };
+      groups.push(group);
+      effectDisposers.push(() => unload(group));
+      load(group);
+      return noop;
     },
-    slots: {
-      inject(name: string, fn: () => unknown) {
-        state._slotInjections.push(name);
-        const disposer = fn();
-        return typeof disposer === 'function' ? disposer : noop;
-      },
-      register(options: Record<string, unknown>, component: unknown) {
-        state._slotRegistrations.push({ options, component });
-        return noop;
-      },
+    get locale() {
+      return require('locale', localeService);
+    },
+    get slots() {
+      return require('slots', slotsService);
+    },
+    get pluginNavigation() {
+      return require('pluginNavigation', pluginNavigationService);
     },
   };
-  return Object.assign(ctx, state, {
-    _dispose() {
-      for (const disposer of effectDisposers.splice(0)) disposer();
-    },
-  }) as unknown as Context & MockClientState;
+  return Object.assign(ctx, state) as unknown as Context & MockClientState;
 }
 
 /** 用字典与 `{name}` 模板参数构造翻译函数。 */

@@ -29,10 +29,10 @@
 
 ## Phase 4: 前端服务可选
 
-- [ ] T013 [P] 更新 `src/client/index.tsx`：移除必需 `inject`，按功能用 `ctx.inject` 注册字典、侧栏动作与配置页
-- [ ] T014 [P] 更新 `tests/helpers.ts` 的客户端 ctx 模拟，支持服务可用性切换与 `ctx.inject`
-- [ ] T015 [P] 更新 `tests/client.test.ts`：覆盖 8 种服务组合、晚就绪、撤掉与清理
-- [ ] T016 运行 `pnpm format && pnpm check`，提交本阶段
+- [x] T013 [P] 更新 `src/client/index.tsx`：移除必需 `inject`，按功能用 `ctx.inject` 注册字典、侧栏动作与配置页
+- [x] T014 [P] 更新 `tests/helpers.ts` 的客户端 ctx 模拟，支持服务可用性切换与 `ctx.inject`
+- [x] T015 [P] 更新 `tests/client.test.ts`：覆盖 8 种服务组合、晚就绪、撤掉与清理
+- [x] T016 运行 `pnpm format && pnpm check`，提交本阶段
 
 ## Phase 5: 工具声明无损 JSON 测试
 

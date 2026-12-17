@@ -19,9 +19,6 @@ import { en, NS, zh } from './locales.ts';
 import { McpPanel, startStatusPolling } from './panel.tsx';
 import { ClientStyles, McpIcon } from './ui.tsx';
 
-/** 需要宿主注入的客户端服务。 */
-export const inject = ['slots', 'locale', 'pluginNavigation'];
-
 /** 插件包名，用于拼接配置页的槽位键。 */
 export const PACKAGE_NAME = 'dsh-plugin-better-mcp';
 
@@ -121,16 +118,25 @@ function ConfigPage({
   return <McpPanel t={t} variant="page" />;
 }
 
-/** 插件在前端启用时调用：注册字典、侧栏动作与配置页。 */
+/**
+ * 插件在前端启用时调用：字典、侧栏动作与配置页按功能等待各自用到的服务。
+ * 服务缺失时只跳过对应功能，晚就绪时自动加载，撤掉时清理。
+ */
 export function apply(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-plugin-better-mcp: dictionaries');
-  ctx.slots.inject('sidebar.footer.action', () =>
-    ctx.slots.register(
-      { name: 'sidebar.footer.action', id: ROW_ID, order: 52, locale: NS },
-      (props) => <SidebarAction {...props} onOpen={() => openPluginConfig(ctx)} />,
-    ),
-  );
-  ctx.slots.inject('plugins.row.config', () =>
-    ctx.slots.register({ name: 'plugins.row.config', key: ROW_KEY, locale: NS }, ConfigPage),
-  );
+  ctx.inject(['locale'], (ctx) => {
+    ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-plugin-better-mcp: dictionaries');
+  });
+  ctx.inject(['slots', 'locale', 'pluginNavigation'], (ctx) => {
+    ctx.slots.inject('sidebar.footer.action', () =>
+      ctx.slots.register(
+        { name: 'sidebar.footer.action', id: ROW_ID, order: 52, locale: NS },
+        (props) => <SidebarAction {...props} onOpen={() => openPluginConfig(ctx)} />,
+      ),
+    );
+  });
+  ctx.inject(['slots', 'locale'], (ctx) => {
+    ctx.slots.inject('plugins.row.config', () =>
+      ctx.slots.register({ name: 'plugins.row.config', key: ROW_KEY, locale: NS }, ConfigPage),
+    );
+  });
 }

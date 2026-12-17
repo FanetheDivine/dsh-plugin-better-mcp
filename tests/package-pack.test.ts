@@ -76,7 +76,7 @@ describe('前端产物', () => {
     const client = readFileSync(path.join(ROOT, 'dist', 'client.js'), 'utf8');
     expect(client).toContain('window.__ModuleLoader__.load(');
     expect(client).toContain('id: "dsh-plugin-better-mcp"');
-    expect(client).toContain('exports.inject');
+    expect(client).not.toContain('exports.inject');
     expect(client).toContain('exports.apply');
   });
 });
