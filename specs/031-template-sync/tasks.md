@@ -8,11 +8,11 @@
 
 ## Phase 1: `.specify/` 打薄、脚本与 worktree 测试
 
-- [ ] T001 [P] 用 `git mv` 移动宪章、worktree 配置与 6 个脚本到 `.specify/constitution.md`、`.specify/worktree-config.yml`、`.specify/scripts/`，并补入 `sync-main.sh`
-- [ ] T002 [P] 删除 `.specify/scripts/bash/`、`extensions/`、`integrations/`、`workflows/`、`extensions.yml`、`init-options.json`、`integration.json`、`memory/.constitution-template.json` 与 `.specify/.gitignore`
-- [ ] T003 [P] 更新 `.specify/scripts/create-worktree.sh` 的配置路径与 base ref 校验；更新 `.gitignore` 删除扩展缓存条目
-- [ ] T004 [P] 用模板最新版更新 `tests/worktree-extension.test.ts` 与新增 `tests/sync-main.test.ts`，路径指向 `.specify/scripts/`
-- [ ] T005 运行 `pnpm format && pnpm check`，提交本阶段
+- [x] T001 [P] 用 `git mv` 移动宪章、worktree 配置与 6 个脚本到 `.specify/constitution.md`、`.specify/worktree-config.yml`、`.specify/scripts/`，并补入 `sync-main.sh`
+- [x] T002 [P] 删除 `.specify/scripts/bash/`、`extensions/`、`integrations/`、`workflows/`、`extensions.yml`、`init-options.json`、`integration.json`、`memory/.constitution-template.json` 与 `.specify/.gitignore`
+- [x] T003 [P] 更新 `.specify/scripts/create-worktree.sh` 的配置路径与 base ref 校验；更新 `.gitignore` 删除扩展缓存条目
+- [x] T004 [P] 用模板最新版更新 `tests/worktree-extension.test.ts` 与新增 `tests/sync-main.test.ts`，路径指向 `.specify/scripts/`
+- [x] T005 运行 `pnpm format && pnpm check`，提交本阶段
 
 ## Phase 2: Skill 与 AGENTS 同步
 
