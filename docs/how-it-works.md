@@ -29,7 +29,7 @@
 - 需要热重载的 `Config` 字段用 `.volatile()` 标记。
 - 宿主类型经 `src/types.ts` 以 type-only 方式导入。
 
-浏览器入口导出 `inject = ['slots', 'locale', 'pluginNavigation']` 与 `apply`。
+浏览器入口只导出 `apply`，不声明必需服务；`locale`、`slots` 与 `pluginNavigation` 按功能用 `ctx.inject` 分组加载。
 
 ## 宿主运行时
 
@@ -43,6 +43,19 @@
 6. 监听 `loader/volatile-update`，按新配置对账共享实例和工作区实例。
 
 `servers` 是 volatile，保存后不重挂插件。
+
+### 工具声明
+
+宿主枚举工具声明时，把 `parameters` 当作无损 JSON 克隆。克隆失败会抛出 `tool "<name>" parameters must be lossless JSON before schema projection`。本插件在每一步枚举全部工具声明，未捕获的异常会终止 DSH 进程。
+
+无损 JSON 的规则：
+
+- 值只能是纯对象、数组、字符串、有限数字、布尔与 `null`。
+- 对象的原型是 `null` 或 `Object.prototype`，数组的原型是 `Array.prototype`。
+- 对象的自有键全部是可枚举的字符串键。
+- 不含循环引用。
+
+`mcp_manage` 的 `parameters` 是 `src/tools.ts` 中的手写 JSON Schema 常量，注册时不做校验，错误在枚举声明时才暴露。`tests/tool-schema.test.ts` 经真实注册入口收集全部已注册工具，并用 `tests/support/lossless-json.ts` 校验其声明。
 
 ### 配置解析
 
@@ -196,11 +209,15 @@ Figma 默认回调与显式 `oauth.redirectUri` 都使用临时回环监听；10
 
 ## 浏览器运行时
 
-| 注册项 | 作用 |
-| --- | --- |
-| `locale.register` | 注册 `dsh-plugin-better-mcp` 命名空间的中英文字典 |
-| `sidebar.footer.action` | id `better-mcp`、order 52，打开行配置页并显示待鉴权状态 |
-| `plugins.row.config` | 键 `dsh-plugin-better-mcp#better-mcp`，渲染 summary 或内联面板 |
+| 功能 | 等待的服务 | 注册内容 |
+| --- | --- | --- |
+| 字典 | `locale` | `locale.register` 注册 `dsh-plugin-better-mcp` 命名空间的中英文字典 |
+| 侧栏动作 | `slots`、`locale`、`pluginNavigation` | `sidebar.footer.action`，id `better-mcp`、order 52，打开行配置页并显示待鉴权状态 |
+| 配置页 | `slots`、`locale` | `plugins.row.config`，键 `dsh-plugin-better-mcp#better-mcp`，渲染 summary 或内联面板 |
+
+- 服务缺失时只跳过对应功能，其余功能照常加载。
+- 服务晚于插件就绪时自动加载，撤掉时清理注册。
+- 回调内的资源经 `ctx.effect` 或 `ctx.slots.inject` 登记，卸载时清理。
 
 配置页使用 `McpPanel` 调用插件自己的 `/api` 路由。面板与侧栏分别每 1 秒串行读取状态，卸载后停止；面板快照序号防止旧响应覆盖新状态。侧栏存在待鉴权服务器时显示警告色与阴影呼吸，`prefers-reduced-motion` 下停用持续动画。
 
@@ -258,4 +275,4 @@ Agent
 | 宿主提供 | `devDependencies` | 由 `tsdown.config.ts` 的 `neverBundle` 保持 external |
 | 插件自备 | `dependencies` | 列入 `tsdown.config.ts` 的 `alwaysBundle`，打进 `dist`，由 `tests/package-pack.test.ts` 回归发布内容 |
 
-宿主依赖的版本规则见[宪章](../.specify/memory/constitution.md)原则 I。
+宿主依赖的版本规则见[宪章](../.specify/constitution.md)原则 I。

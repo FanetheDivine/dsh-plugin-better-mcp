@@ -22,10 +22,10 @@
 
 ## Phase 3: 宪章与文档同步
 
-- [ ] T009 [P] 更新 `.specify/constitution.md`：新增原则 VI（前端 UI 风格）、原则 III README 规则，版本升至 `3.2.0` 并更新 Sync Impact Report
-- [ ] T010 [P] 更新 `docs/development.md`：宪章链接、Spec Kit 流程表、worktree 脚本维护、文件地图、测试表与前端 UI 原则链接；删除 manifest 哈希与扩展渲染说明
-- [ ] T011 [P] 更新 `docs/how-it-works.md`、`docs/known-risks.md`、`docs/i18n.md`、`docs/host-service-dependencies.md`：宪章链接新路径、前端可选服务说明、参数声明无损 JSON 小节
-- [ ] T012 运行 `pnpm format && pnpm check`，提交本阶段
+- [x] T009 [P] 更新 `.specify/constitution.md`：新增原则 VI（前端 UI 风格）、原则 III README 规则，版本升至 `3.2.0` 并更新 Sync Impact Report
+- [x] T010 [P] 更新 `docs/development.md`：宪章链接、Spec Kit 流程表、worktree 脚本维护、文件地图、测试表与前端 UI 原则链接；删除 manifest 哈希与扩展渲染说明
+- [x] T011 [P] 更新 `docs/how-it-works.md`、`docs/known-risks.md`、`docs/i18n.md`、`docs/host-service-dependencies.md`：宪章链接新路径、前端可选服务说明、参数声明无损 JSON 小节
+- [x] T012 运行 `pnpm format && pnpm check`，提交本阶段
 
 ## Phase 4: 前端服务可选
 
