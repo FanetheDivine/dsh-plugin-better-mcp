@@ -46,9 +46,9 @@ description: "待鉴权图标纯警告色与 10 秒状态轮询实施任务"
 
 **Purpose**: 同步技术文档与变更日志，并通过全量格式、检查与构建验证。
 
-- [ ] T005 [P] 同步更新 `docs/how-it-works.md` 中的侧栏纯警告色与 10 秒串行轮询说明
-- [ ] T006 [P] 在 `CHANGELOG.md` 补充本分支变更条目
-- [ ] T007 运行 `pnpm format && pnpm full-check` 并验证 `specs/032-auth-status-polling/quickstart.md` 全部检查项通过
+- [X] T005 [P] 同步更新 `docs/how-it-works.md` 中的侧栏纯警告色与 10 秒串行轮询说明
+- [X] T006 [P] 在 `CHANGELOG.md` 补充本分支变更条目
+- [X] T007 运行 `pnpm format && pnpm full-check` 并验证 `specs/032-auth-status-polling/quickstart.md` 全部检查项通过
 
 ---
 
