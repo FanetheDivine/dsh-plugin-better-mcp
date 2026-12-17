@@ -36,8 +36,8 @@
 
 ## Phase 5: 工具声明无损 JSON 测试
 
-- [ ] T017 [P] 新增 `tests/support/lossless-json.ts` 与 `tests/tool-schema.test.ts`，校验全部已注册工具声明
-- [ ] T018 运行 `pnpm format && pnpm check`，提交本阶段
+- [x] T017 [P] 新增 `tests/support/lossless-json.ts` 与 `tests/tool-schema.test.ts`，校验全部已注册工具声明
+- [x] T018 运行 `pnpm format && pnpm check`，提交本阶段
 
 ## Phase 6: 收尾
 
