@@ -41,8 +41,8 @@
 
 ## Phase 6: 收尾
 
-- [ ] T019 [P] 更新 `CHANGELOG.md` 记录本次同步
-- [ ] T020 按 `quickstart.md` 核验，运行 `pnpm full-check`，提交本阶段
+- [x] T019 [P] 更新 `CHANGELOG.md` 记录本次同步
+- [x] T020 按 `quickstart.md` 核验，运行 `pnpm full-check`，提交本阶段
 
 ## Dependencies
 
