@@ -628,19 +628,19 @@ describe('状态轮询', () => {
     vi.useRealTimers();
   });
 
-  it('立即读取，慢请求结束后才安排下一秒刷新', async () => {
+  it('立即读取，慢请求结束后才安排下一次 10 秒刷新', async () => {
     vi.useFakeTimers();
     const first = Promise.withResolvers<void>();
     const refresh = vi.fn(() => first.promise);
     const stop = startStatusPolling(refresh);
 
     expect(refresh).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(15_000);
     expect(refresh).toHaveBeenCalledTimes(1);
 
     first.resolve();
     await vi.advanceTimersByTimeAsync(0);
-    await vi.advanceTimersByTimeAsync(999);
+    await vi.advanceTimersByTimeAsync(9_999);
     expect(refresh).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(refresh).toHaveBeenCalledTimes(2);
@@ -655,10 +655,10 @@ describe('状态轮询', () => {
       .mockResolvedValue(undefined);
     const stop = startStatusPolling(refresh);
 
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(10_000);
     expect(refresh).toHaveBeenCalledTimes(2);
     stop();
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(20_000);
     expect(refresh).toHaveBeenCalledTimes(2);
   });
 
@@ -670,7 +670,7 @@ describe('状态轮询', () => {
 
     stop();
     pending.resolve();
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(20_000);
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 });
@@ -887,24 +887,13 @@ describe('主题样式', () => {
     );
   });
 
-  it('待授权 SVG 图标使用警告色投影呼吸，并在减少动效时停用', () => {
+  it('待鉴权侧栏图标使用纯警告色前景色，无呼吸动画与投影', () => {
     expect(CLIENT_STYLES).toMatch(
-      /\.better-mcp-sidebar-action\[data-attention='true'\]\s*\{[^}]*var\(--dsw-alias-state-warn-primary\)/,
+      /\.better-mcp-sidebar-action\[data-attention='true'\]\s*\{[^}]*color:\s*var\(--dsw-alias-state-warn-primary\)/,
     );
-    expect(CLIENT_STYLES).toMatch(
-      /\.better-mcp-sidebar-action\[data-attention='true'\] svg\s*\{[^}]*animation:\s*better-mcp-auth-breath/,
-    );
-    const breath = CLIENT_STYLES.slice(
-      CLIENT_STYLES.indexOf('@keyframes better-mcp-auth-breath'),
-      CLIENT_STYLES.indexOf('[data-sidebar-collapsed]'),
-    );
-    expect(breath).toContain('drop-shadow');
-    expect(breath).toContain('color: var(--dsw-alias-label-primary)');
-    expect(breath).toContain('color: var(--dsw-alias-state-warn-primary)');
-    expect(breath).not.toContain('box-shadow');
-    expect(CLIENT_STYLES).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.better-mcp-sidebar-action\[data-attention='true'\] svg\s*\{[^}]*animation:\s*none;/,
-    );
+    expect(CLIENT_STYLES).not.toContain('better-mcp-auth-breath');
+    expect(CLIENT_STYLES).not.toContain('drop-shadow');
+    expect(CLIENT_STYLES).not.toMatch(/\.better-mcp-sidebar-action\[data-attention='true'\] svg\b/);
   });
 });
 

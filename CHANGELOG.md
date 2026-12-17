@@ -4,6 +4,8 @@
 
 ### Changed
 
+- 侧栏存在待鉴权服务器时图标直接显示纯警告色，移除呼吸动画与投影效果。
+- 面板与侧栏的状态轮询间隔调整为 10 秒。
 - 精简 `.specify/`：只保留宪章、5 个产物模板、6 个 worktree 脚本与 `worktree-config.yml`，布局改为 `constitution.md`、`worktree-config.yml`、`templates/`、`scripts/`；删除 hook 配置、上游 bash 脚本、integration 清单、workflow 与 `init-options.json`。
 - `.dsh/skills/speckit-*` 删除 extension hook 检查段，改由当前分支定位 `specs/<NNN>-<name>/` 并直接读取模板与宪章；新增 `speckit-intake`，同步阶段提交、冻结已提交阶段与任务过滤规则。
 - `AGENTS.md` 主流程以 `speckit-worktree-create` 为步骤 1，新增 issue 说明与提交规则，主工作区允许可恢复操作。
