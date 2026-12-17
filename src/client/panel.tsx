@@ -63,7 +63,7 @@ const STATE_KEYS: Record<string, McpKey> = {
 };
 
 /** 面板状态轮询间隔。 */
-const STATUS_POLL_INTERVAL_MS = 1000;
+const STATUS_POLL_INTERVAL_MS = 10_000;
 
 /** 立即读取并串行轮询；返回停止函数，停止后在途请求也不会续排。 */
 export function startStatusPolling(refresh: () => Promise<void>): () => void {

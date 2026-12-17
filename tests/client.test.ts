@@ -628,19 +628,19 @@ describe('状态轮询', () => {
     vi.useRealTimers();
   });
 
-  it('立即读取，慢请求结束后才安排下一秒刷新', async () => {
+  it('立即读取，慢请求结束后才安排下一次 10 秒刷新', async () => {
     vi.useFakeTimers();
     const first = Promise.withResolvers<void>();
     const refresh = vi.fn(() => first.promise);
     const stop = startStatusPolling(refresh);
 
     expect(refresh).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(15_000);
     expect(refresh).toHaveBeenCalledTimes(1);
 
     first.resolve();
     await vi.advanceTimersByTimeAsync(0);
-    await vi.advanceTimersByTimeAsync(999);
+    await vi.advanceTimersByTimeAsync(9_999);
     expect(refresh).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(refresh).toHaveBeenCalledTimes(2);
@@ -655,10 +655,10 @@ describe('状态轮询', () => {
       .mockResolvedValue(undefined);
     const stop = startStatusPolling(refresh);
 
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(10_000);
     expect(refresh).toHaveBeenCalledTimes(2);
     stop();
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(20_000);
     expect(refresh).toHaveBeenCalledTimes(2);
   });
 
@@ -670,7 +670,7 @@ describe('状态轮询', () => {
 
     stop();
     pending.resolve();
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(20_000);
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 });

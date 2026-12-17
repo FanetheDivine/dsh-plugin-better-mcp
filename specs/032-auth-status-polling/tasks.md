@@ -35,8 +35,8 @@ description: "待鉴权图标纯警告色与 10 秒状态轮询实施任务"
 
 **Independent Test**: 运行 `tests/client.test.ts` 的状态轮询测试，验证 9.999 秒未触发第二次读取、10.000 秒触发第二次读取、慢请求不重叠、失败续排与停止清理。
 
-- [ ] T003 [US2] 更新 `tests/client.test.ts` 中的状态轮询虚拟计时器断言为 10 秒间隔
-- [ ] T004 [US2] 在 `src/client/panel.tsx` 将 `STATUS_POLL_INTERVAL_MS` 设为 `10_000`
+- [X] T003 [US2] 更新 `tests/client.test.ts` 中的状态轮询虚拟计时器断言为 10 秒间隔
+- [X] T004 [US2] 在 `src/client/panel.tsx` 将 `STATUS_POLL_INTERVAL_MS` 设为 `10_000`
 
 **Checkpoint**: 10 秒串行状态轮询行为与测试全部通过
 
