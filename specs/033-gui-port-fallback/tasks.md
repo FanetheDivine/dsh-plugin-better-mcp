@@ -37,10 +37,10 @@ description: "Task list for 033-gui-port-fallback implementation"
 
 **Independent Test**: 审读 `.dsh/skills/real-device-test/SKILL.md`、`.dsh/skills/real-device-test/references/pitfalls.md` 与 `docs/development.md`，确认端口说明与测试列表准确。
 
-- [ ] T004 [P] 更新 `.dsh/skills/real-device-test/SKILL.md`：保留 MCP 用例与迭代内容，环境变量表 `RDT_GUI_PORT` 说明改为期望端口与占用回退且导出实际端口；阶段 3 说明占用时使用系统分配端口；阶段 2 迭代与阶段 5 清理按导出的 `$RDT_GUI_PORT` 定位 GUI 进程号
-- [ ] T005 [P] 更新 `.dsh/skills/real-device-test/references/pitfalls.md` 端口冲突条目，并在 `docs/development.md` 测试表补充 `tests/gui-up.test.ts`
-- [ ] T006 [P] 在 `CHANGELOG.md` 补充本次变更条目
-- [ ] T007 运行 `pnpm format && pnpm full-check`，确认全部门禁通过
+- [X] T004 [P] 更新 `.dsh/skills/real-device-test/SKILL.md`：保留 MCP 用例与迭代内容，环境变量表 `RDT_GUI_PORT` 说明改为期望端口与占用回退且导出实际端口；阶段 3 说明占用时使用系统分配端口；阶段 2 迭代与阶段 5 清理按导出的 `$RDT_GUI_PORT` 定位 GUI 进程号
+- [X] T005 [P] 更新 `.dsh/skills/real-device-test/references/pitfalls.md` 端口冲突条目，并在 `docs/development.md` 测试表补充 `tests/gui-up.test.ts`
+- [X] T006 [P] 在 `CHANGELOG.md` 补充本次变更条目
+- [X] T007 运行 `pnpm format && pnpm full-check`，确认全部门禁通过
 
 **Checkpoint**: 文档与脚本一致，门禁通过；本阶段形成 1 个实施 commit。
 

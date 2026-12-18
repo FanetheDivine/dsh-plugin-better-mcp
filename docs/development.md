@@ -125,6 +125,7 @@ dsh plugin add <repo>
 | `tests/worktree-extension.test.ts` | worktree 脚本的创建、复用与清理 |
 | `tests/sync-main.test.ts` | 主工作区 `main` 快进到 `origin/main`；`--prepare` 整理其他分支、未提交变更、未推送提交与 detached HEAD |
 | `tests/tool-schema.test.ts` | 全部已注册工具的声明为无损 JSON |
+| `tests/gui-up.test.ts` | 实机测试 `gui-up.sh` 端口选择、占用回退与 `RDT_GUI_PORT` 导出 |
 | `tests/helpers.ts` | 模拟宿主与客户端 `ctx` |
 | `tests/support/dist-freshness.ts` | 构建输入与产物清单、`assertFreshDist` |
 | `tests/support/lossless-json.ts` | 按宿主规则校验无损 JSON，通过时返回深拷贝 |
