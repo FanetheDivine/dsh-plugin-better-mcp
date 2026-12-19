@@ -6,18 +6,18 @@
 //   MCP_MANAGE:<server>:<cmd> 调用 mcp_manage，收到结果后再回复可见工具
 //   MCP_CALL:<name>|<json>   调用指定工具，收到结果后回复结果文本
 //   其他消息                 回复「mock：已收到」
-// 每次请求都追加到 profile 目录的 requests.jsonl，供事后核对。
-import { execSync } from 'node:child_process';
+// 每次请求都追加到隔离 profile 目录的 requests.jsonl，供事后核对。
 import { appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** profile 目录。脚本复制到 profile 目录后运行，env 可覆盖。 */
+/** profile 目录。脚本复制到隔离 profile 目录后运行，优先使用 RDT_PROFILE_DIR。 */
 export const root = process.env.RDT_PROFILE_DIR ?? dirname(fileURLToPath(import.meta.url));
-const dshPkg =
-  process.env.RDT_DSH_PKG ??
-  join(execSync('npm root -g', { encoding: 'utf8' }).trim(), '@deepseek-ai', 'dsh', 'package.json');
+const dshPkg = process.env.RDT_DSH_PKG;
+if (!dshPkg) {
+  throw new Error('RDT_DSH_PKG 必填：mock-provider 禁止回退到全局 @deepseek-ai/dsh');
+}
 const require = createRequire(dshPkg);
 const { LlmAdapter } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm')));
 

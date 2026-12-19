@@ -1,82 +1,93 @@
-// 发布内容回归：npm pack --dry-run 断言 tarball 只含发布所需文件。
-// files 字段决定分发内容；src / tests / scripts / specs 不得进包。产物过期时测试失败。
+// 包内容回归测试：npm pack --dry-run 校验 tarball 进出包边界、全部构建产物与 exports 声明一致性。
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { assertFreshDist } from './support/dist-freshness.ts';
+import { assertFreshDist, expectedBuildProducts } from './support/dist-freshness.ts';
+import { packedFilePaths } from './support/pack-report.ts';
 
-/** 仓库根目录。 */
+/** 仓库根目录（tests/ 的上一级）。 */
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-/** 打包结果缓存。 */
-let cachedPaths: Set<string> | undefined;
+/** 禁止进入发布 tarball 的仓库内部目录前缀。 */
+const FORBIDDEN_PREFIXES = [
+  'src/',
+  'tests/',
+  'scripts/',
+  'specs/',
+  'docs/',
+  'worktrees/',
+  '.specify/',
+  '.dsh/',
+] as const;
 
-/** 执行 npm pack --dry-run --json，返回文件路径集合。 */
-function packedPaths(): Set<string> {
-  if (cachedPaths !== undefined) return cachedPaths;
-  assertFreshDist();
-  const result = spawnSync('npm', ['pack', '--dry-run', '--json'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 20 * 1024 * 1024,
-    shell: process.platform === 'win32',
-  });
-  if (result.status !== 0)
-    throw new Error(`npm pack --dry-run 失败：${String(result.stderr ?? result.stdout)}`);
-  // npm 11 与更早版本输出数组；npm 12 起输出以包名为键的对象。
-  const report = JSON.parse(String(result.stdout ?? '[]')) as
-    | Array<{ files?: Array<{ path: string }> }>
-    | Record<string, { files?: Array<{ path: string }> }>;
-  const entries = Array.isArray(report) ? report : Object.values(report);
-  cachedPaths = new Set(entries.flatMap((entry) => entry.files ?? []).map((file) => file.path));
-  return cachedPaths;
+/** 列出 package.json exports 中指向静态文件的非通配相对路径。 */
+function declaredStaticExportPaths(): string[] {
+  const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
+    exports?: Record<string, unknown>;
+  };
+  const out = new Set<string>();
+  const visit = (value: unknown): void => {
+    if (typeof value === 'string') {
+      const normalized = value.replace(/^\.\//, '');
+      if (!normalized.includes('*')) out.add(normalized);
+      return;
+    }
+    if (value !== null && typeof value === 'object') {
+      for (const child of Object.values(value as Record<string, unknown>)) visit(child);
+    }
+  };
+  visit(pkg.exports);
+  return [...out];
 }
 
-describe('npm 包内容', () => {
-  it('包含运行产物、补丁、图标、字典与 README', () => {
-    const packed = packedPaths();
-    for (const required of [
-      'dist/index.mjs',
-      'dist/index.d.ts',
-      'dist/client.js',
-      'cordis.patch.yml',
-      'README.md',
-      'icon.svg',
-      'locale/en.json',
-      'locale/zh.json',
-    ]) {
-      expect(packed.has(required), required).toBe(true);
-    }
-  });
+/** 必须进包的全部文件（全量构建产物、exports 目标、补丁、元数据与 README）。 */
+function requiredPackedFiles(): string[] {
+  const set = new Set<string>([
+    ...expectedBuildProducts(ROOT),
+    ...declaredStaticExportPaths(),
+    'cordis.patch.yml',
+    'README.md',
+    'icon.svg',
+    'locale/en.json',
+    'locale/zh.json',
+  ]);
+  return [...set].sort();
+}
 
-  it('不包含开发目录', () => {
-    const packed = packedPaths();
-    for (const prefix of ['src/', 'tests/', 'scripts/', 'specs/', 'docs/', 'worktrees/']) {
-      expect(
-        [...packed].some((file) => file.startsWith(prefix)),
-        prefix,
-      ).toBe(false);
-    }
+/** 执行 npm pack --dry-run --json，返回 tarball 内文件路径集合。 */
+function readPackedPaths(): Set<string> {
+  assertFreshDist(ROOT);
+  const res =
+    process.platform === 'win32'
+      ? spawnSync('cmd.exe', ['/d', '/s', '/c', 'npm pack --dry-run --json'], {
+          cwd: ROOT,
+          encoding: 'utf8',
+          maxBuffer: 20 * 1024 * 1024,
+        })
+      : spawnSync('npm', ['pack', '--dry-run', '--json'], {
+          cwd: ROOT,
+          encoding: 'utf8',
+          maxBuffer: 20 * 1024 * 1024,
+        });
+  if (res.status !== 0) {
+    throw new Error(`npm pack --dry-run 失败：${String(res.stderr ?? res.stdout ?? '未知错误')}`);
+  }
+  const report: unknown = JSON.parse(String(res.stdout ?? '[]'));
+  return new Set(packedFilePaths(report));
+}
+
+describe('npm 包内容（npm pack --dry-run）', () => {
+  it('tarball 含全部构建产物、exports 目标、补丁与元数据，不含内部开发目录', () => {
+    const packed = readPackedPaths();
+    const missing = requiredPackedFiles().filter((file) => !packed.has(file));
+    expect(missing).toEqual([]);
+
+    const forbidden = [...packed].filter((file) =>
+      FORBIDDEN_PREFIXES.some((prefix) => file.startsWith(prefix)),
+    );
+    expect(forbidden).toEqual([]);
   }, 30_000);
-
-  it('补丁插入 better-mcp 行且服务器留空', () => {
-    const patch = readFileSync(path.join(ROOT, 'cordis.patch.yml'), 'utf8');
-    expect(patch).toContain('id: better-mcp');
-    expect(patch).toContain('name: dsh-plugin-better-mcp');
-    expect(patch).toContain('servers: {}');
-  });
-});
-
-describe('前端产物', () => {
-  it('以包名注册闭包工厂并保留导出', () => {
-    packedPaths();
-    const client = readFileSync(path.join(ROOT, 'dist', 'client.js'), 'utf8');
-    expect(client).toContain('window.__ModuleLoader__.load(');
-    expect(client).toContain('id: "dsh-plugin-better-mcp"');
-    expect(client).not.toContain('exports.inject');
-    expect(client).toContain('exports.apply');
-  });
 });

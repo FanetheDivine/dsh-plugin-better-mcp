@@ -5,100 +5,57 @@ description: 在真实 DSH 宿主上端到端测试本插件，验证插件在 D
 
 # real-device-test
 
-单元测试使用模拟的 `ctx`。本 skill 在真实宿主中验证四类问题：
+在四重隔离的真实宿主中端到端验证插件装载、MCP 管理、会话可见性、热重载、面板交互与宿主漂移：
 
-| 类别 | 验证内容 |
-| --- | --- |
-| A 宿主装载 | profile 创建、插件安装、插件激活、加载的 dist 与仓库一致 |
-| B 后端链路 | mock 模型驱动真实对话，工具调用、配置热更新、配置错误 |
-| C 前端展示 | 在 GUI 中发消息、查看工具卡片、插件详情页 |
-| D 宿主漂移 | 宿主接口或行为与插件假设不一致 |
+1. 使用与 `package.json` 锁定版本一致的独立 `@deepseek-ai/dsh` 包。
+2. 使用独立临时 `DSH_HOME`，严禁读写本机 `~/.dsh`。
+3. 每次测试建立独立 profile 与独立样本 `test-workspace`。
+4. 严禁把插件仓库、worktree 或主仓库作为测试工作区。
 
-用例随功能变化。每轮按 [cases.md](references/cases.md) 的方法推导，`scripts/` 是可直接运行的参考实现，按需扩展。
-
-全程只读插件代码。发现缺陷写入报告，另开分支修复。
+用例随功能变化。推导方法与报告结构见 [cases.md](references/cases.md)。
 
 ## 阶段 0：准备
 
-1. 在仓库运行 `pnpm i && pnpm check`，确保 `dist/` 对应当前代码。构建是迭代动作，后续改代码只需再跑一次 `pnpm build`。
-2. 确认 `playwright` 已安装。脚本用 `channel: 'chrome'` 启动本机 Chrome，无需下载浏览器。
+1. 在仓库运行 `pnpm format && pnpm run full-check`，确保 `dist/` 新鲜且源码与产物检查全通。
+2. 确认本机已安装 Chrome（Playwright 使用 `channel: 'chrome'`）。
 
-## 阶段 1：搭建环境（A）
+## 阶段 1：搭建完全隔离环境
 
 ```sh
-bash .dsh/skills/real-device-test/scripts/setup-env.sh <仓库绝对路径> [profile名]
+eval "$(bash .dsh/skills/real-device-test/scripts/setup-env.sh --export "$(pwd)" "rdt-$(date +%Y%m%d-%H%M%S)")"
 ```
 
 脚本依次完成：
 
-1. 对齐宿主版本：
-   - 期望版本取 `package.json` 中 `@deepseek-ai/dsh-agent` 的版本，`RDT_DSH_VERSION` 可覆盖。
-   - 全局 `dsh` 版本一致时直接使用。
-   - 版本不一致时安装到 `~/.dsh-local/dsh-<版本>`，全局安装保持不变。
-2. 创建 profile，默认名为 `rdt-<日期>`。
-3. 用 `dsh plugin add` 以链接方式安装当前检出，profile 的 `node_modules` 指向仓库。
-4. 写隔离配置 `cordis.patch.yml`：
-   - 停用真实模型，加载 mock provider。
-   - 会话、存储、凭据写入 profile 目录。
-   - 跳过宿主的欢迎弹窗。
-   - 启用 HMR 并监听仓库 `dist`，构建后自动替换插件。
-5. 复制 `mock-provider.mjs` 与 `run-test.mjs` 到 profile 目录。
-6. 注册测试工作区。
+1. 校验四重隔离路径不变量（`DSH_HOME` 与宿主缓存不与 `~/.dsh` 重叠，`test-workspace` 不与仓库、worktree 或主仓库重叠）。
+2. 解析 `package.json` 锁定的 `@deepseek-ai/dsh-*` 确切版本，在临时缓存目录（默认 `<tmpdir>/dsh-rdt-host/dsh-<版本>`）独立安装同版本 `@deepseek-ai/dsh`。
+3. 检查 `dist/index.mjs` 存在。
+4. 在独立 `DSH_HOME` 下创建专用隔离 profile。
+5. 以链接方式安装当前插件仓库，写入 `- id: better-mcp`（`servers: {}`）、HMR 监听仓库 `dist` 与 `rdt-mock` provider。
+6. 创建预置样本文件的专用 `test-workspace` 并注册到该隔离 profile。
 
-脚本结尾打印后续命令。使用本地宿主时，先执行其中的 `export PATH=... RDT_DSH_PKG=...`。
-
-## 阶段 2：后端用例（A、B）
+## 阶段 2：后端用例
 
 ```sh
-cd <profile目录>
-node run-test.mjs
-```
-
-- 驱动用宿主的 `runProfile` 启动 profile，以会话落盘事件作为断言依据。
-- 结果写入 `results.json`。全部通过时退出码为 0。
-- 首个用例检查装载。装载失败时中止后续用例。
-
-A1 校验本项目插件。B1–B5 面向模板的 `demo_echo` 示例，本项目的后端行为由下面的 MCP 插件用例覆盖。
-
-当前用例：
-
-| 用例 | 断言 |
-| --- | --- |
-| A1 装载 | 插件已激活，加载的版本和 dist 哈希与仓库一致 |
-| B1 工具调用 | 请求携带 `demo_echo`，工具结果为 `[rdt] (session <id>) hello` |
-| B2 热更新 | 修改 `prefix` 后回显使用新前缀，插件实例不变 |
-| B3 关闭工具 | `demoEnabled: false` 时请求不含 `demo_echo` |
-| B4 配置错误 | 未知配置键使插件加载失败，恢复后重新激活 |
-| B5 热重载不重启 | 改 `prefix`、关开 `demoEnabled` 后 `fiber.uid` 不变，工具说明随新前缀重新注册 |
-
-mock provider 的约定：
-
-- 用户消息含 `ECHO_CASE:<文本>` 时，模型调用 `demo_echo`，再把工具结果作为回复。
-- 其他消息回复「mock：已收到」。
-- 每个请求追加到 `requests.jsonl`，用于核对请求内容。
-
-## MCP 插件用例
-
-`dsh-plugin-better-mcp` 不依赖 mock 模型，用独立脚本覆盖装载与面板：
-
-```sh
-cd <profile目录>
-node mcp-cases.mjs
+(cd "$RDT_PROFILE_DIR" && node mcp-cases.mjs)
 ```
 
 | 用例 | 断言 |
 | --- | --- |
-| M1 装载 | 插件已激活 |
+| A1 隔离装载 | 隔离不变量与宿主版本对齐，插件已激活，版本和 `dist/index.mjs` 哈希与仓库一致 |
+| M1 激活 | 插件行已激活 |
 | M2 工具 | 工具表含 `mcp_manage`，不含 `mcp_servers` 与 `mcp_call` |
 | M3 浏览器产物 | 客户端模块图包含本插件 |
 | M4 配置 | 默认 `servers` 为空，配置没有 `expose` |
 | M5 volatile 写入 | 新增懒加载服务器后 `fiber.uid` 不变，服务器照常挂载 |
 | M6 删除定义 | 删除后配置回空，插件实例不变 |
 
-可见性用例（需要至少一台已连接的本插件服务器）：
+结果写入 `$RDT_PROFILE_DIR/results.json`，全通退出码为 `0`。
+
+可见性用例（需配置至少一台已连接的本插件服务器，如 `RDT_PLUGIN_CONFIG` 写入目标服务器）：
 
 ```sh
-RDT_SERVER=deepwiki node visibility-cases.mjs
+(cd "$RDT_PROFILE_DIR" && RDT_SERVER=deepwiki node visibility-cases.mjs)
 ```
 
 | 用例 | 断言 |
@@ -116,110 +73,55 @@ RDT_SERVER=deepwiki node visibility-cases.mjs
 
 mock provider 的标记见 [mock-provider.mjs](scripts/mock-provider.mjs) 文件头：`MCP_TOOLS`、`MCP_MANAGE:<server>:<cmd>`、`MCP_CALL:<tool>|<json>`。
 
-浏览器用例：
+## 阶段 3：启动隔离 GUI 并执行浏览器用例
 
 ```sh
-node mcp-browser-cases.mjs
+eval "$(bash .dsh/skills/real-device-test/scripts/gui-up.sh "$RDT_PROFILE")"
+node .dsh/skills/real-device-test/scripts/mcp-browser-cases.mjs
 ```
 
 | 用例 | 操作 | 断言 |
 | --- | --- | --- |
+| B0 页面加载 | 打开 `$RDT_GUI_URL` 并关闭欢迎弹窗 | 页面正常加载 |
 | B1 侧栏入口 | 点击 MCP 图标 | 面板出现，含新增入口 |
 | B2 新增服务器 | 填写名称与地址并保存 | 面板出现服务器行，profile 补丁写入名称 |
 | B3 删除服务器 | 删除刚建的服务器 | 行消失，补丁中的名称被清除 |
-| B4 配置页 | 插件页 → 插件详情 → 行“配置” | 内联面板出现 |
+| B4 配置页 | 插件页 → 插件详情 → 行「配置」 | 内联面板出现 |
+| B5 控制台零报错 | 全程监听 `console.error` 与 `pageerror` | 报错条数为 0 |
 
-- `RDT_PLUGIN_CONFIG` 覆盖 setup 写入的插件配置块，默认是模板的 `prefix: rdt`。
-- 行配置按钮的 accessible name 是「配置 <插件标题>」；`RDT_PLUGIN_TITLE` 默认 `MCP 增强`。
+结果写入 `$RDT_PROFILE_DIR/mcp-browser-results.json`，截图写入 `$RDT_PROFILE_DIR/shots/`。
 
-## 迭代：重建后在运行实例中查看效果
-
-搭建后实例保持运行。改完插件代码，构建一次即可让同一实例加载新代码：
+## 阶段 4：停止隔离 GUI 并清理
 
 ```sh
-pnpm build        # 或 pnpm dev，持续监听 src
+bash .dsh/skills/real-device-test/scripts/gui-down.sh "$RDT_PROFILE"
 ```
 
-- 宿主监听仓库 `dist`，构建完成即替换后端插件；前端产物由宿主轮询后自动替换，页面无需刷新。
-- 不重装插件，不重启宿主；启动脚本只在轮次开始时执行一次。
-- 替换会重建插件实例，配置热更新（B2、B5、M5、M6）的「实例不变」断言只在一次运行内有效。
-- 前端改动走同一流程：改 `src/client/` 后构建，已打开的页面直接显示新界面。
+- `gui-down.sh` 按 `$RDT_PROFILE_DIR/gui.pid` 精确停止本次测试 GUI 进程树并清理 `gui.pid`。
+- 留证截图复制到 `.rdt-shots/`，报告写入 `specs/<NNN>-<name>/real-device-report.md`，随后删除本次运行目录：`rm -rf "$RDT_RUN_ROOT"`。
 
-验证一次热更新：
+## 迭代与排障
 
-1. 记录 GUI 进程号：`netstat -ano | grep ":$RDT_GUI_PORT " | grep LISTENING`。
-2. 临时改 `src/tools.ts` 中 `parseManageArgs` 的报错文案，例如前面加 `[hot]`。
-3. 运行 `pnpm build`，等宿主替换完成。
-4. 在 GUI 里发送 `MCP_MANAGE:hot-check:inactive`，等回复。
-5. 预期回复带新文案，GUI 进程号不变，会话可继续。
-
-这次改动只用于验证，确认后还原 `src/tools.ts` 并再构建一次。构建失败或替换失败的处理见 [pitfalls.md](references/pitfalls.md)。
-
-## 阶段 3：浏览器用例（C）
-
-1. 启动 GUI：
-
-   ```sh
-   eval $(bash .dsh/skills/real-device-test/scripts/gui-up.sh <profile名>)
-   ```
-
-   期望端口被占用时，宿主改由系统分配空闲端口，占用进程保持运行；实际端口以导出的 `$RDT_GUI_PORT` 为准。
-
-2. 在仓库内运行浏览器驱动，它用无头 Chrome 打开 `$RDT_GUI_URL`：
-
-   ```sh
-   node .dsh/skills/real-device-test/scripts/browser-test.mjs
-   ```
-
-   - 结果写入 `<profile目录>/browser-results.json`，全部通过时退出码为 0。
-   - 截图写入 `<profile目录>/shots/`。
-   - `RDT_HEADLESS=0` 时显示浏览器，便于观察失败现场。
-
-3. 当前用例：
-
-| 用例 | 操作 | 断言 |
-| --- | --- | --- |
-| C1 对话冒烟 | 在工作区输入 `ECHO_CASE:gui` 并发送 | 回复含 `mock：工具返回 [`，展开本轮后出现 `demo_echo` 工具卡片 |
-| C2 插件页 | 打开插件页 | 已安装插件列出被测插件，启用开关为开 |
-| C3 前端示例 | 在已打开的会话中查看输入区上方 | 示例行可见，点击按钮后计数递增 |
-| C4 配置页保存 | 插件页 → 包详情 → 行“配置”，改前缀并保存，再新建会话发送 `ECHO_CASE:<新前缀>` | `cordis.patch.yml` 写入新前缀，回显使用新前缀，GUI 不重启 |
-| C5 非法前缀 | 在配置页输入空白前缀 | 输入框标红并提示，保存按钮禁用，配置不变 |
-
-新增流程时在 `browser-test.mjs` 中加一个 `check('<编号> <名称>', fn)`。界面标签的定位依据见 [pitfalls.md](references/pitfalls.md)。
-
-4. 每个流程后脚本自动截图到 `shots/`。
-
-## 阶段 4：宿主漂移（D）
-
-- 写断言前先读宿主源码确认事实：`<宿主目录>/node_modules/@deepseek-ai/*/lib/`。
-- 断言失败时先区分两种原因：
-  - 插件缺陷。
-  - 驱动的假设已过时。查看会话 jsonl 与 `requests.jsonl` 的真实内容。
-- 宿主升级后先跑 A1，再跑其余用例。
-- 已知漂移点见 [pitfalls.md](references/pitfalls.md)。
-
-## 阶段 5：报告与清理
-
-1. 按 [cases.md](references/cases.md) 末尾的结构写报告，报告放在 `specs/<NNN>-<name>/real-device-report.md`。
-2. 需要留证的截图从 `<profile目录>/shots/` 复制到 `.rdt-shots/`。
-3. 结束 GUI 进程：用 `netstat -ano` 找到 `$RDT_GUI_PORT` 的 PID，再 `taskkill //F //T //PID <pid>`。
-4. 浏览器驱动会自行关闭浏览器，无需清理页面。
-5. 删除 profile：`rm -rf <profile目录>`。下一轮重新搭建。
+- 实例运行期间修改插件代码后执行 `pnpm build`（或保持 `pnpm dev`），HMR 自动替换插件，无需重装或重启。
+- 热更新验证步骤与常见宿主漂移见 [cases.md](references/cases.md) 与 [pitfalls.md](references/pitfalls.md)。
 
 ## 环境变量
 
-所有变量都可省略。
-
 | 变量 | 默认值 | 用途 |
 | --- | --- | --- |
-| `RDT_REPO` | 无，`run-test.mjs` 与 `browser-test.mjs` 必填 | 插件仓库绝对路径 |
-| `RDT_PROFILE_DIR` | 脚本所在目录 | profile 目录 |
-| `RDT_PROFILE` | profile 目录名 | profile 名 |
-| `RDT_DSH_PKG` | 全局宿主 | 宿主 `package.json` 路径 |
-| `RDT_DSH_VERSION` | `dsh-agent` 的版本 | 指定宿主版本 |
-| `RDT_GUI_PORT` | `3210` | 期望 GUI 端口；被占用时由系统分配，`gui-up.sh` 导出实际端口 |
+| `DSH_HOME` | 由 `setup-env.sh --export` 设置 | 独立临时 DSH 数据目录 |
+| `RDT_HOST_CACHE` | `<tmpdir>/dsh-rdt-host` | 隔离同版本 `@deepseek-ai/dsh` 安装缓存目录 |
+| `RDT_RUN_ROOT` | `<tmpdir>/dsh-rdt-runs/<profile>` | 本轮隔离运行根目录（含 `dsh-home` 与 `test-workspace`） |
+| `RDT_REPO` | 由 `setup-env.sh --export` 设置 | 插件仓库绝对路径 |
+| `RDT_WORKSPACE` | `<RDT_RUN_ROOT>/test-workspace` | 独立隔离测试工作区路径 |
+| `RDT_PROFILE` | `rdt-<时间戳>` | 隔离 profile 名 |
+| `RDT_PROFILE_DIR` | `<DSH_HOME>/profiles/<profile>` | 隔离 profile 目录 |
+| `RDT_DSH_PKG` | 隔离宿主 `package.json` | 隔离 `@deepseek-ai/dsh` 入口路径 |
+| `RDT_PLUGIN_CONFIG` | `    servers: {}` | 覆盖 `better-mcp` 行的 `config` YAML 块 |
+| `RDT_PLUGIN_TITLE` | `MCP 增强` | 浏览器配置页定位的插件标题 |
+| `RDT_GUI_PORT` | `0`（自动分配空闲端口） | 期望 GUI 端口；被占用时自动改由系统分配 |
 | `RDT_GUI_WAIT` | `90` | 等待 GUI 启动的秒数 |
-| `RDT_GUI_URL` | 无，`browser-test.mjs` 必填 | `gui-up.sh` 导出的带 token 地址 |
-| `RDT_SHOTS` | `<profile目录>/shots` | 截图目录 |
+| `RDT_GUI_URL` | 由 `gui-up.sh` 导出 | 带 token 的隔离 GUI 地址 |
+| `RDT_GUI_PID` | 由 `gui-up.sh` 导出 | 隔离 GUI 真实进程号 |
+| `RDT_SHOTS` | `<RDT_PROFILE_DIR>/shots` | 截图目录 |
 | `RDT_HEADLESS` | 无头 | 设为 `0` 时显示浏览器 |
-| `RDT_KEEPALIVE` | 无 | 设为 `1` 时驱动结束后保留运行时 |

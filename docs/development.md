@@ -70,17 +70,18 @@ dsh plugin add <repo>
 | --- | --- |
 | `pnpm dev` | 监听并构建 |
 | `pnpm build` | 打包、生成类型声明并运行 `test:dist` |
+| `pnpm build:types` | 生成 `dist/` 类型声明文件 |
 | `pnpm check` | 依次运行类型检查、lint 和 `test:code` |
-| `pnpm full-check` | `check` 加构建 |
+| `pnpm run full-check` | 依次运行 `check` 与 `build`（含 `test:dist`，与 CI 一致） |
 | `pnpm typecheck` | 类型检查 |
 | `pnpm lint` | biome 检查 |
 | `pnpm lint:fix` | biome 检查并自动修复 |
 | `pnpm format` | biome 格式化 |
 | `pnpm test:code` | 只运行源码测试 |
 | `pnpm test:dist` | 只运行产物测试，要求 `dist` 新鲜 |
-| `pnpm run release` | 检查、格式化、升版本、归档 CHANGELOG 并推送 tag |
+| `pnpm run release` | 格式化、运行 `full-check`、升版本、归档 CHANGELOG 并推送 tag |
 
-代码质量门禁是 `pnpm check`；`test:code` 与 `test:dist` 用于局部验证。
+日常本地快速验证用 `pnpm check`；交付与合并门禁见[宪章](../.specify/constitution.md)原则 IV。`test:code` 与 `test:dist` 用于局部验证。
 
 ### 升级依赖校验
 
@@ -116,29 +117,31 @@ dsh plugin add <repo>
 | `tests/servers.test.ts` | 挂载、状态、快照与对账 |
 | `tests/workspace-*.test.ts` | 工作区命名、实例池、代理、绑定、内部名守卫与生命周期提醒 |
 | `tests/routes.test.ts` | 面板路由、OAuth 路由与回调 |
-| `tests/client.test.ts` | 字典、槽位注册、表单校验、状态格式化与静态渲染 |
-| `tests/client-bundle.test.ts` | `dist/client.js` 的注册契约与导出（产物测试） |
-| `tests/package-pack.test.ts` | npm 包内容与补丁（产物测试） |
-| `tests/metadata.test.ts` | 插件元数据的结构、键集、禁用字符与清单声明 |
-| `tests/dist-freshness.test.ts` | 产物新鲜度判定的五种状态 |
-| `tests/release-archive.test.mjs` | CHANGELOG 归档计划 |
-| `tests/worktree-extension.test.ts` | worktree 脚本的创建、复用与清理 |
-| `tests/sync-main.test.ts` | 主工作区 `main` 快进到 `origin/main`；`--prepare` 整理其他分支、未提交变更、未推送提交与 detached HEAD |
+| `tests/client.test.ts` | 前端纯逻辑（待鉴权判定、工作区实例过滤分组、状态格式化、轮询、表单解析校验） |
 | `tests/tool-schema.test.ts` | 全部已注册工具的声明为无损 JSON |
-| `tests/gui-up.test.ts` | 实机测试 `gui-up.sh` 端口选择、占用回退与 `RDT_GUI_PORT` 导出 |
-| `tests/helpers.ts` | 模拟宿主与客户端 `ctx` |
-| `tests/support/dist-freshness.ts` | 构建输入与产物清单、`assertFreshDist` |
+| `tests/package-pack.test.ts` | 最小发布防线：`npm pack --dry-run` 校验全量构建产物、exports 目标与进出包边界（产物测试） |
+| `tests/pack-report.test.ts` | `npm pack --json` 多形态报告解析与非法输入边界 |
+| `tests/dependency-versions.test.ts` | `@deepseek-ai/dsh-*` 依赖锁定版本、可选 `peerDependencies` 下界与 `minimumReleaseAgeExclude` 校验 |
+| `tests/dist-freshness.test.ts` | 基于单一事实源派生全量构建产物的缺失、过期与缺源码边界判定 |
+| `tests/helpers.ts` | 可编程后端 `ctx` 桩与热重载引用 |
+| `tests/support/dist-freshness.ts` | 从 `tsdown.config.ts` 与 `package.json` `exports` 动态派生全量构建产物清单 |
 | `tests/support/lossless-json.ts` | 按宿主规则校验无损 JSON，通过时返回深拷贝 |
+| `tests/support/pack-report.ts` | 归一化 npm 11/12 的 `npm pack --json` 输出 |
+| `tests/support/primitives.ts` | 为测试提供 `SettingsFormModel` 源码入口 |
 
-测试要求见[宪章](../.specify/constitution.md)原则 II。文案与元数据的规范见 [i18n.md](./i18n.md)。
+测试原则与分层硬约束见[宪章](../.specify/constitution.md)原则 II。文案与元数据的规范见 [i18n.md](./i18n.md)。
 
-vitest 拆成 `code` 与 `dist` 两个 project。产物测试读取 `dist`，由 `build` 末尾的 `test:dist` 执行；`test:code` 不读取 `dist`。产物缺失或早于构建输入时，产物测试失败并提示运行 `pnpm build`。
+测试分层：
+
+- `pnpm test:code`：纯 Node 环境下的插件函数输入输出与边界单元测试、`apply` 接线测试及 `@deepseek-ai/dsh-*` 依赖版本锁定校验。
+- `pnpm test:dist`：由 `build` 末尾执行，校验 `npm pack` 进出包清单与全量产物新鲜度。
+- 四重隔离实机端到端测试：验证宿主装载、工具调用、会话可见性、面板交互与控制台零报错，流程见 [real-device-test](../.dsh/skills/real-device-test/SKILL.md)。
 
 纯文档流程变更不新增测试文件时，仍须运行质量门禁。专项验收步骤记录在对应 spec 的 `quickstart.md`。
 
 ## 实机验证
 
-按 [real-device-test](../.dsh/skills/real-device-test/SKILL.md) 建专用 profile，覆盖装载、工具调用、懒加载、配置写入与面板渲染。浏览器用例由 `playwright` 驱动本机 Chrome。
+按 [real-device-test](../.dsh/skills/real-device-test/SKILL.md) 在四重隔离环境下搭建专用 profile，覆盖装载、工具调用、懒加载、配置写入与面板渲染。浏览器用例由 `playwright` 驱动本机 Chrome。
 
 ## Spec Kit 流程
 
@@ -178,11 +181,9 @@ DSH 从 `.dsh/skills/` 加载 `speckit-*` skill，在对话框输入 `/` 调用�
 - [speckit-implement](../.dsh/skills/speckit-implement/SKILL.md)：实现前复核与新未决项处理。
 - [speckit-intake](../.dsh/skills/speckit-intake/SKILL.md)：issue 记录、判定与分流。
 
-## 维护 worktree 脚本
+## 维护 worktree 与轮询脚本
 
-worktree 脚本在 `.specify/scripts/`，配置在 `.specify/worktree-config.yml`。
-
-脚本行为由 `tests/worktree-extension.test.ts` 与 `tests/sync-main.test.ts` 覆盖。
+worktree 与 CI 轮询脚本在 `.specify/scripts/`，配置在 `.specify/worktree-config.yml`。输出规范见[宪章](../.specify/constitution.md)原则 VII。
 
 - `spec-number-lib.sh`：编号解析与同号分支匹配。
 - `check-spec-number.sh`：交付前的编号唯一性校验。
@@ -190,6 +191,9 @@ worktree 脚本在 `.specify/scripts/`，配置在 `.specify/worktree-config.yml
 - `sync-main.sh`：主工作区 `main` 同步。
 - `sync-baseline.sh`：把 `origin/main` 合入当前分支。
 - `finish-worktree.sh`：清理 worktree 与分支。
+- `wait-pr-checks.sh`：克制输出等待 PR CI 检查完成或快速失败。
+- `wait-pr-merge.sh`：克制输出等待 PR 合并、关闭、冲突或评审反馈。
+- `wait-ci-run.sh`：克制输出等待 GitHub Actions workflow run 完成。
 
 ## 文件地图
 
@@ -231,18 +235,22 @@ dist/
 scripts/release-archive.mjs # 发布时归档 CHANGELOG
 tests/                      # vitest 单元测试
 ├── support/
-│   ├── primitives.ts       # 平台组件包解析到源码
-│   └── dist-freshness.ts   # 产物新鲜度检查
+│   ├── primitives.ts       # 平台模型入口解析到源码
+│   ├── pack-report.ts      # npm pack --json 报告解析
+│   ├── lossless-json.ts    # 无损 JSON 校验
+│   └── dist-freshness.ts   # 单一事实源派生构建产物与新鲜度检查
 docs/                       # 开发者文档
 ├── assets/panel.png        # README 中的面板截图
 └── configuration.md        # YAML 配置参考
 specs/<NNN>-<name>/         # 每个需求的 spec、plan、tasks 与 issues.md
 .dsh/skills/
+├── real-device-test/       # 四重隔离实机端到端测试 skill 与脚本
+├── release/                # 发版 skill
 └── speckit-*/              # Spec Kit 流程 skill
 .specify/
 ├── constitution.md         # 项目宪章
 ├── worktree-config.yml     # worktree 配置
 ├── templates/              # Spec Kit 产物模板与审查区块
-└── scripts/                # worktree 脚本
+└── scripts/                # worktree 与 CI 轮询脚本
 .github/workflows/ci.yml    # CI：check 与 publish
 ```

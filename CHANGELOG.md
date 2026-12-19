@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+
+- `.specify/scripts/wait-pr-checks.sh`、`wait-pr-merge.sh`、`wait-ci-run.sh`：非 TTY 安全的克制输出轮询脚本，替代 `gh pr checks --watch` 与 `gh run watch`。
+- `.dsh/skills/real-device-test/scripts/gui-down.sh`：按 `gui.pid` 精确停止隔离实机 GUI 进程树。
+- `tests/dependency-versions.test.ts`、`tests/pack-report.test.ts` 与 `tests/support/pack-report.ts`：校验 `@deepseek-ai/dsh-*` 及传递依赖锁定与 `npm pack --json` 多形态报告解析边界。
+
 ### Changed
 
+- 升级项目宪章至 v4.0.0（对齐模板 v3.0.0）：重定义原则 II（五项测试原则）、原则 IV 交付门禁统一为 `pnpm format && pnpm run full-check`、新增原则 VII（脚本输出克制）并在 Governance 补充 Spec 阶段门禁表，同步更新模板、技能与文档。
+- 重构测试套件：移除 `gui-up`、`sync-main`、`worktree-extension`、`release-archive`、`metadata`、`client-bundle` 测试，精简 `tests/client.test.ts` 为纯前端逻辑与轮询边界测试，清理 `tests/helpers.ts` 中的 `makeClientCtx` 与死代码，由 `tsdown.config.ts` 与 `package.json` `exports` 单一事实源派生全量构建产物并回归 `package-pack`。
+- 重构 `.dsh/skills/real-device-test/` 强制四重隔离（同版本独立 `@deepseek-ai/dsh`、独立 `DSH_HOME`、独立 profile 与独立非仓库 `test-workspace`），修复 `setup-env.sh` 残留配置并适配 `mcp-cases.mjs`、`visibility-cases.mjs` 与 `mcp-browser-cases.mjs`。
+- 调整 `package.json` 的 `release` 脚本顺序为先 `pnpm format && pnpm run full-check` 再 `npm version patch`。
 - 实机测试 `gui-up.sh` 在期望端口被占用时保持占用进程运行，改由系统分配空闲端口并从启动日志导出实际端口为 `RDT_GUI_PORT`；新增 `tests/gui-up.test.ts`，同步 `real-device-test` skill 的端口说明。

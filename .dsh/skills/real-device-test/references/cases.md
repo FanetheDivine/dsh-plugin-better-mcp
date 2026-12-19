@@ -22,15 +22,15 @@
 
 ## 新增用例
 
-- 后端用例：在 `run-test.mjs` 中加一个 `check('<编号> <名称>', fn)`。
+- 后端用例：在 `mcp-cases.mjs` 或 `visibility-cases.mjs` 中加一个 `check('<编号> <名称>', fn)`。
 - 新的模型行为：在 `mock-provider.mjs` 中加一个消息标记，例如 `XXX_CASE`。
-- 浏览器用例：在 `browser-test.mjs` 中加一个 `check`，并在 SKILL.md 阶段 3 的表格中加一行。
+- 浏览器用例：在 `mcp-browser-cases.mjs` 中加一个 `check`，并在 SKILL.md 阶段 3 的表格中加一行。
 
 ## 热更新验证
 
 每次实机至少做一次，步骤固定：
 
-1. 记录 GUI 进程号，确认插件已加载。
+1. 记录 `$RDT_GUI_PID`，确认插件已加载。
 2. 临时改 `src/tools.ts` 中 `parseManageArgs` 的报错文案，例如前面加 `[hot]`。
 3. 运行 `pnpm build`，等待宿主替换完成。
 4. 在 GUI 里发送 `MCP_MANAGE:hot-check:inactive`，等待回复。
@@ -56,6 +56,8 @@
 
 ## 环境
 - 宿主版本：
+- 隔离 DSH_HOME：
+- 隔离工作区：
 - profile：
 - 浏览器：
 
