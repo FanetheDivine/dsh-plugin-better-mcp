@@ -5,6 +5,16 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Config } from '../src/config.ts';
 import { apply, inject, name } from '../src/index.ts';
+import {
+  asNumber,
+  asString,
+  escapeHtml,
+  grantId,
+  isLoopbackHttpUrl,
+  isPositiveInteger,
+  isRecord,
+  isValidServerName,
+} from '../src/utils.ts';
 import { normalizeWorkspaceKey, workspaceInternalName } from '../src/workspace-names.ts';
 import { makeAgent, makeCtx, volatile } from './helpers.ts';
 
@@ -17,6 +27,52 @@ async function flush(): Promise<void> {
 function refs(servers: Record<string, unknown> = {}) {
   return { servers: volatile(servers) };
 }
+
+describe('工具函数边界', () => {
+  it('isRecord / asString / asNumber / isPositiveInteger 区分合法值与边界输入', () => {
+    expect(isRecord({})).toBe(true);
+    expect(isRecord({ a: 1 })).toBe(true);
+    expect(isRecord(null)).toBe(false);
+    expect(isRecord(undefined)).toBe(false);
+    expect(isRecord([])).toBe(false);
+    expect(isRecord('text')).toBe(false);
+
+    expect(asString('')).toBe('');
+    expect(asString('abc')).toBe('abc');
+    expect(asString(123)).toBeUndefined();
+    expect(asString(null)).toBeUndefined();
+
+    expect(asNumber(0)).toBe(0);
+    expect(asNumber(-3.5)).toBe(-3.5);
+    expect(asNumber(Number.NaN)).toBeUndefined();
+    expect(asNumber(Number.POSITIVE_INFINITY)).toBeUndefined();
+    expect(asNumber('1')).toBeUndefined();
+
+    expect(isPositiveInteger(1)).toBe(true);
+    expect(isPositiveInteger(0)).toBe(false);
+    expect(isPositiveInteger(-1)).toBe(false);
+    expect(isPositiveInteger(1.5)).toBe(false);
+    expect(isPositiveInteger(Number.NaN)).toBe(false);
+  });
+
+  it('isValidServerName / isLoopbackHttpUrl / grantId / escapeHtml 处理正常与极端输入', () => {
+    expect(isValidServerName('alpha_1-beta')).toBe(true);
+    expect(isValidServerName('a'.repeat(32))).toBe(true);
+    expect(isValidServerName('')).toBe(false);
+    expect(isValidServerName('a'.repeat(33))).toBe(false);
+    expect(isValidServerName('bad name')).toBe(false);
+
+    expect(isLoopbackHttpUrl('http://127.0.0.1:8080/cb')).toBe(true);
+    expect(isLoopbackHttpUrl('http://localhost/cb')).toBe(true);
+    expect(isLoopbackHttpUrl('https://127.0.0.1/cb')).toBe(false);
+    expect(isLoopbackHttpUrl('http://example.com/cb')).toBe(false);
+    expect(isLoopbackHttpUrl('not-a-url')).toBe(false);
+
+    expect(grantId('***')).toMatch(/^server-[0-9a-f]{8}$/);
+    expect(grantId('My Server')).toBe(grantId('My Server'));
+    expect(escapeHtml(`<a title="x&y">`)).toBe('&lt;a title=&quot;x&amp;y&quot;&gt;');
+  });
+});
 
 describe('模块契约', () => {
   it('导出 name / inject / apply / Config', () => {

@@ -36,14 +36,14 @@
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] Remove `tests/gui-up.test.ts`, `tests/sync-main.test.ts`, `tests/worktree-extension.test.ts`, `tests/release-archive.test.mjs`, `tests/metadata.test.ts`, and `tests/client-bundle.test.ts`
-- [ ] T009 [P] [US1] Remove `makeClientCtx`, `translate`, `textBlock`, and client stub types from `tests/helpers.ts`, and add real `effect()`/`on()` disposers with reverse `_dispose()`
-- [ ] T010 [P] [US1] Trim `tests/support/primitives.ts` to `form-model.ts` exports only
-- [ ] T011 [P] [US1] Add `tests/support/pack-report.ts` and pure-function boundary tests in `tests/pack-report.test.ts`
-- [ ] T012 [P] [US1] Add YAML-parsed `@deepseek-ai/dsh-*` and transitive `minimumReleaseAgeExclude` checks in `tests/dependency-versions.test.ts`
-- [ ] T013 [US1] Derive `expectedBuildProducts` and `exportDistTargets` from `tsdown.config.ts` and `package.json` `exports` in `tests/support/dist-freshness.ts`, and update `tests/dist-freshness.test.ts` and `tests/package-pack.test.ts`
-- [ ] T014 [US1] Refactor `tests/client.test.ts` to pure frontend logic and `startStatusPolling` boundary tests (removing `makeClientCtx`, `renderToStaticMarkup`, `CLIENT_STYLES`, static copy, source checks, and mock-self tests)
-- [ ] T015 [P] [US1] Strengthen pure utility boundary tests (`src/utils.ts`) in `tests/plugin.test.ts`
+- [X] T008 [US1] Remove `tests/gui-up.test.ts`, `tests/sync-main.test.ts`, `tests/worktree-extension.test.ts`, `tests/release-archive.test.mjs`, `tests/metadata.test.ts`, and `tests/client-bundle.test.ts`
+- [X] T009 [P] [US1] Remove `makeClientCtx`, `translate`, `textBlock`, and client stub types from `tests/helpers.ts`, and add real `effect()`/`on()` disposers with reverse `_dispose()`
+- [X] T010 [P] [US1] Trim `tests/support/primitives.ts` to `form-model.ts` exports only
+- [X] T011 [P] [US1] Add `tests/support/pack-report.ts` and pure-function boundary tests in `tests/pack-report.test.ts`
+- [X] T012 [P] [US1] Add YAML-parsed `@deepseek-ai/dsh-*` and transitive `minimumReleaseAgeExclude` checks in `tests/dependency-versions.test.ts`
+- [X] T013 [US1] Derive `expectedBuildProducts` and `exportDistTargets` from `tsdown.config.ts` and `package.json` `exports` in `tests/support/dist-freshness.ts`, and update `tests/dist-freshness.test.ts` and `tests/package-pack.test.ts`
+- [X] T014 [US1] Refactor `tests/client.test.ts` to pure frontend logic and `startStatusPolling` boundary tests (removing `makeClientCtx`, `renderToStaticMarkup`, `CLIENT_STYLES`, static copy, source checks, and mock-self tests)
+- [X] T015 [P] [US1] Strengthen pure utility boundary tests (`src/utils.ts`) in `tests/plugin.test.ts`
 
 ---
 
