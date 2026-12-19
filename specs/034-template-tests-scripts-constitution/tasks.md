@@ -66,13 +66,13 @@
 
 **Independent Test**: 在隔离环境下跑通 `setup-env.sh --export`、`mcp-cases.mjs`、`gui-up.sh`、`mcp-browser-cases.mjs` 与 `gui-down.sh`
 
-- [ ] T020 [US3] Remove obsolete template `run-test.mjs` and `browser-test.mjs` from `.dsh/skills/real-device-test/scripts/`
-- [ ] T021 [P] [US3] Refactor `.dsh/skills/real-device-test/scripts/setup-env.sh` for four-layer isolation, `--export`, `- id: better-mcp` (`servers: {}`), and restrained install logs
-- [ ] T022 [P] [US3] Enforce isolation checks and cross-platform workspace storage in `.dsh/skills/real-device-test/scripts/register-workspace.mjs`
-- [ ] T023 [P] [US3] Add `.dsh/skills/real-device-test/scripts/gui-down.sh` and upgrade `.dsh/skills/real-device-test/scripts/gui-up.sh` with isolation guardrails, cross-platform port probe, Node detached PID tracking, ANSI stripping, and failure cleanup
-- [ ] T024 [P] [US3] Require `RDT_DSH_PKG` without global fallback in `.dsh/skills/real-device-test/scripts/mock-provider.mjs`
-- [ ] T025 [US3] Add A1 isolation/version/dist-hash checks and enforce `RDT_WORKSPACE` & `RDT_DSH_PKG` across `.dsh/skills/real-device-test/scripts/mcp-cases.mjs`, `visibility-cases.mjs`, and `mcp-browser-cases.mjs`
-- [ ] T026 [US3] Update `.dsh/skills/real-device-test/SKILL.md`, `references/cases.md`, and `references/pitfalls.md` to document four-layer isolation and current MCP cases
+- [X] T020 [US3] Remove obsolete template `run-test.mjs` and `browser-test.mjs` from `.dsh/skills/real-device-test/scripts/`
+- [X] T021 [P] [US3] Refactor `.dsh/skills/real-device-test/scripts/setup-env.sh` for four-layer isolation, `--export`, `- id: better-mcp` (`servers: {}`), and restrained install logs
+- [X] T022 [P] [US3] Enforce isolation checks and cross-platform workspace storage in `.dsh/skills/real-device-test/scripts/register-workspace.mjs`
+- [X] T023 [P] [US3] Add `.dsh/skills/real-device-test/scripts/gui-down.sh` and upgrade `.dsh/skills/real-device-test/scripts/gui-up.sh` with isolation guardrails, cross-platform port probe, Node detached PID tracking, ANSI stripping, and failure cleanup
+- [X] T024 [P] [US3] Require `RDT_DSH_PKG` without global fallback in `.dsh/skills/real-device-test/scripts/mock-provider.mjs`
+- [X] T025 [US3] Add A1 isolation/version/dist-hash checks and enforce `RDT_WORKSPACE` & `RDT_DSH_PKG` across `.dsh/skills/real-device-test/scripts/mcp-cases.mjs`, `visibility-cases.mjs`, and `mcp-browser-cases.mjs`
+- [X] T026 [US3] Update `.dsh/skills/real-device-test/SKILL.md`, `references/cases.md`, and `references/pitfalls.md` to document four-layer isolation and current MCP cases
 
 ---
 
