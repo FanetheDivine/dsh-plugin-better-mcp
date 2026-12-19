@@ -11,9 +11,9 @@
 
 **Purpose**: 更新构建配置单一事实源、测试运行配置与 `yaml` 开发依赖
 
-- [ ] T001 Add `yaml` devDependency, fix `release` script order (`pnpm format && pnpm run full-check` before `npm version patch`), and refresh lockfile in `package.json` and `pnpm-lock.yaml`
-- [ ] T002 [P] Export `HOST_ENTRIES` and `CLIENT_BUNDLE_FILES` single source of truth in `tsdown.config.ts`
-- [ ] T003 [P] Narrow `DIST_TESTS` to `tests/package-pack.test.ts` and enable `clearMocks: true` and `restoreMocks: true` in `vitest.config.ts`
+- [X] T001 Add `yaml` devDependency, fix `release` script order (`pnpm format && pnpm run full-check` before `npm version patch`), and refresh lockfile in `package.json` and `pnpm-lock.yaml`
+- [X] T002 [P] Export `HOST_ENTRIES` and `CLIENT_BUNDLE_FILES` single source of truth in `tsdown.config.ts`
+- [X] T003 [P] Narrow `DIST_TESTS` to `tests/package-pack.test.ts` and enable `clearMocks: true` and `restoreMocks: true` in `vitest.config.ts`
 
 ---
 
