@@ -53,10 +53,10 @@
 
 **Independent Test**: 核查 `.specify/templates/tasks-template.md` 与 `.dsh/skills/{speckit-tasks,speckit-worktree-finish,release}/SKILL.md` 无冲突命令或 `--watch` 刷屏写法
 
-- [ ] T016 [P] [US2] Remove `Tests are OPTIONAL` and optional test wording in `.specify/templates/tasks-template.md`
-- [ ] T017 [P] [US2] Update `.dsh/skills/speckit-tasks/SKILL.md` to enforce Principle II test tasks while preserving current Spec Kit workflow
-- [ ] T018 [P] [US2] Update `.dsh/skills/speckit-worktree-finish/SKILL.md` to use `full-check`, `wait-pr-checks.sh`, and `wait-pr-merge.sh`
-- [ ] T019 [P] [US2] Update `.dsh/skills/release/SKILL.md` to use `full-check`, `wait-ci-run.sh`, and package name `dsh-plugin-better-mcp`
+- [X] T016 [P] [US2] Remove `Tests are OPTIONAL` and optional test wording in `.specify/templates/tasks-template.md`
+- [X] T017 [P] [US2] Update `.dsh/skills/speckit-tasks/SKILL.md` to enforce Principle II test tasks while preserving current Spec Kit workflow
+- [X] T018 [P] [US2] Update `.dsh/skills/speckit-worktree-finish/SKILL.md` to use `full-check`, `wait-pr-checks.sh`, and `wait-pr-merge.sh`
+- [X] T019 [P] [US2] Update `.dsh/skills/release/SKILL.md` to use `full-check`, `wait-ci-run.sh`, and package name `dsh-plugin-better-mcp`
 
 ---
 
