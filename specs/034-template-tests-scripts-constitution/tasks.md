@@ -21,10 +21,10 @@
 
 **Purpose**: 引入非 TTY 安全的克制输出轮询脚本并将项目宪章升级至 v4.0.0（对齐模板 v3.0.0）
 
-- [ ] T004 [P] Add `.specify/scripts/wait-pr-checks.sh` with `--interval`, `--max-errors`, `WORKTREE_GH`, initial no-checks window, signature dedup, and fast-fail
-- [ ] T005 [P] Add `.specify/scripts/wait-pr-merge.sh` with `--initial-interval`, `--long-interval`, `--switch-after`, `--max-errors`, `WORKTREE_GH`, and stderr/stdout contract
-- [ ] T006 [P] Add `.specify/scripts/wait-ci-run.sh` with `--interval`, `--max-errors`, `WORKTREE_GH`, and status signature dedup
-- [ ] T007 Upgrade `.specify/constitution.md` to v4.0.0 (retain Principle I transitive rules + add `peerDependencies`, adopt template v3.0.0 Principle II/IV/VII and Governance Spec stage gates)
+- [X] T004 [P] Add `.specify/scripts/wait-pr-checks.sh` with `--interval`, `--max-errors`, `WORKTREE_GH`, initial no-checks window, signature dedup, and fast-fail
+- [X] T005 [P] Add `.specify/scripts/wait-pr-merge.sh` with `--initial-interval`, `--long-interval`, `--switch-after`, `--max-errors`, `WORKTREE_GH`, and stderr/stdout contract
+- [X] T006 [P] Add `.specify/scripts/wait-ci-run.sh` with `--interval`, `--max-errors`, `WORKTREE_GH`, and status signature dedup
+- [X] T007 Upgrade `.specify/constitution.md` to v4.0.0 (retain Principle I transitive rules + add `peerDependencies`, adopt template v3.0.0 Principle II/IV/VII and Governance Spec stage gates)
 
 ---
 
