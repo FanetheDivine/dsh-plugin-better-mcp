@@ -80,8 +80,8 @@
 
 **Purpose**: 同步技术文档与 `CHANGELOG.md`，执行 `full-check`、轮询脚本模拟验证与四重隔离实机验证
 
-- [ ] T027 [P] [US4] Update `docs/development.md`, `docs/i18n.md`, and `docs/known-risks.md` per single-source-of-truth ownership
-- [ ] T028 [P] [US4] Add Unreleased entries describing this migration and optimization in `CHANGELOG.md`
-- [ ] T029 Run `pnpm format && pnpm run full-check` and verify exit code `0`
-- [ ] T030 Verify `wait-pr-checks.sh`, `wait-pr-merge.sh`, and `wait-ci-run.sh` in non-TTY pipes with fake `WORKTREE_GH`
-- [ ] T031 Execute four-layer isolated real-device tests (`setup-env.sh --export`, `mcp-cases.mjs`, `gui-up.sh`, `mcp-browser-cases.mjs`, `gui-down.sh`) and clean up temporary run directories
+- [X] T027 [P] [US4] Update `docs/development.md`, `docs/i18n.md`, and `docs/known-risks.md` per single-source-of-truth ownership
+- [X] T028 [P] [US4] Add Unreleased entries describing this migration and optimization in `CHANGELOG.md`
+- [X] T029 Run `pnpm format && pnpm run full-check` and verify exit code `0`
+- [X] T030 Verify `wait-pr-checks.sh`, `wait-pr-merge.sh`, and `wait-ci-run.sh` in non-TTY pipes with fake `WORKTREE_GH`
+- [X] T031 Execute four-layer isolated real-device tests (`setup-env.sh --export`, `mcp-cases.mjs`, `gui-up.sh`, `mcp-browser-cases.mjs`, `gui-down.sh`) and clean up temporary run directories
