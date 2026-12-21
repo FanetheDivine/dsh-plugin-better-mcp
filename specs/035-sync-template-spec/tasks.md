@@ -41,9 +41,9 @@ description: "Task list for migrating template Spec Kit workflow and all skills"
 
 **Purpose**: 记录变更日志、复核宪章合规并执行全量质量门禁。
 
-- [ ] T008 更新 `CHANGELOG.md` 的 `## Unreleased` 小节记录本次模板 Spec 流程与全部 skill 对齐条目（满足 `data-model.md` 中 `ChangelogEntry`）
-- [ ] T009 对照 `.specify/constitution.md` 原则 II、原则 III、原则 V 与原则 VII 审查全部变更文件（确认无本机绝对路径、无禁测内容且脚本保持克制输出）
-- [ ] T010 运行 `pnpm format && pnpm run full-check` 并确认类型检查、lint、源码单元测试、构建与产物测试全部以退出码 0 通过
+- [X] T008 更新 `CHANGELOG.md` 的 `## Unreleased` 小节记录本次模板 Spec 流程与全部 skill 对齐条目（满足 `data-model.md` 中 `ChangelogEntry`）
+- [X] T009 对照 `.specify/constitution.md` 原则 II、原则 III、原则 V 与原则 VII 审查全部变更文件（确认无本机绝对路径、无禁测内容且脚本保持克制输出）
+- [X] T010 运行 `pnpm format && pnpm run full-check` 并确认类型检查、lint、源码单元测试、构建与产物测试全部以退出码 0 通过
 
 ---
 
