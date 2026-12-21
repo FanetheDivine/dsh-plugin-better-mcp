@@ -29,9 +29,9 @@ description: "Task list for migrating template Spec Kit workflow and all skills"
 
 **Independent Test**: 执行 `diff -rq .dsh/skills <template-repo>/.dsh/skills` 退出码为 0。
 
-- [ ] T005 [US2] 删除 `.dsh/skills/speckit-checklist/` 以及 `.dsh/skills/real-device-test/scripts/` 下仅本项目保留的 `mcp-cases.mjs`、`visibility-cases.mjs` 与 `mcp-browser-cases.mjs`（满足 `data-model.md` 中 `AgentSkills` 清理规则）
-- [ ] T006 [US2] 完整复制模板仓库 `.dsh/skills/` 下的全部 13 个 skill 目录（`real-device-test`、`release` 及 11 个 `speckit-*`）覆盖至 `.dsh/skills/`（满足 `data-model.md` 中 `AgentSkills`）
-- [ ] T007 [US2] 运行 `diff -rq .dsh/skills <template-repo>/.dsh/skills` 验证 `.dsh/skills/` 与模板逐文件零差异
+- [X] T005 [US2] 删除 `.dsh/skills/speckit-checklist/` 以及 `.dsh/skills/real-device-test/scripts/` 下仅本项目保留的 `mcp-cases.mjs`、`visibility-cases.mjs` 与 `mcp-browser-cases.mjs`（满足 `data-model.md` 中 `AgentSkills` 清理规则）
+- [X] T006 [US2] 完整复制模板仓库 `.dsh/skills/` 下的全部 13 个 skill 目录（`real-device-test`、`release` 及 11 个 `speckit-*`）覆盖至 `.dsh/skills/`（满足 `data-model.md` 中 `AgentSkills`）
+- [X] T007 [US2] 运行 `diff -rq .dsh/skills <template-repo>/.dsh/skills` 验证 `.dsh/skills/` 与模板逐文件零差异
 
 **Checkpoint**: `.dsh/skills/` 已与模板仓库完全一致。
 

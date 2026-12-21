@@ -204,14 +204,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
-const [patchFile, pluginId, repo, pdir, welcome] = process.argv.slice(1);
+const [patchFile, plugin, repo, pdir, welcome] = process.argv.slice(1);
 const q = (s) => JSON.stringify(s);
-const customConfig = process.env.RDT_PLUGIN_CONFIG;
 const lines = [
   "# 实机测试隔离配置：停用真实模型，会话与存储写入独立 profile 目录，mock provider 由末尾 insert 加载。",
-  `- id: ${pluginId}`,
+  `- id: ${plugin}`,
   "  config:",
-  ...(customConfig ? customConfig.split(/\r?\n/) : ["    servers: {}"]),
+  "    prefix: rdt",
   "- id: hmr",
   "  config:",
   `    root: [${q(path.join(repo, "dist").replace(/\\/g, "/"))}]`,
@@ -253,10 +252,10 @@ lines.push(
   "",
 );
 fs.writeFileSync(patchFile, lines.join("\n"), "utf8");
-' "$PDIR/cordis.patch.yml" "better-mcp" "$REPO" "$PDIR" "$WELCOME"
+' "$PDIR/cordis.patch.yml" "$PLUGIN" "$REPO" "$PDIR" "$WELCOME"
 
 mkdir -p "$PDIR_U/test-sessions" "$PDIR_U/test-storage" "$PDIR_U/shots"
-cp "$SCRIPTS_DIR/mock-provider.mjs" "$SCRIPTS_DIR/mcp-cases.mjs" "$SCRIPTS_DIR/visibility-cases.mjs" "$SCRIPTS_DIR/mcp-browser-cases.mjs" "$PDIR_U/"
+cp "$SCRIPTS_DIR/mock-provider.mjs" "$SCRIPTS_DIR/run-test.mjs" "$PDIR_U/"
 
 log "== 6/6 创建并注册专用隔离测试工作区"
 rm -rf "$WORKSPACE_U"
@@ -264,7 +263,7 @@ mkdir -p "$WORKSPACE_U/notes"
 cat >"$WORKSPACE_U/README.md" <<'EOF'
 # Real Device Test Workspace
 
-Isolated sample workspace for dsh-plugin-better-mcp end-to-end verification.
+Isolated sample workspace for template plugin end-to-end verification.
 EOF
 cat >"$WORKSPACE_U/notes/hello.txt" <<'EOF'
 isolated workspace sample text
@@ -288,8 +287,8 @@ if [ "$EXPORT_MODE" = "1" ]; then
   printf '%s\n' "$EXPORTS"
 else
   printf '\n隔离环境就绪。依次执行：\n%s\n' "$EXPORTS"
-  printf '  (cd "%s" && node mcp-cases.mjs)\n' "$PDIR_U"
+  printf '  (cd "%s" && node run-test.mjs)\n' "$PDIR_U"
   printf '  eval "$(bash "%s/gui-up.sh" "%s")"\n' "$SCRIPTS_DIR" "$PROFILE"
-  printf '  (cd "%s" && node "%s/mcp-browser-cases.mjs")\n' "$REPO_U" "$SCRIPTS_DIR"
+  printf '  (cd "%s" && node "%s/browser-test.mjs")\n' "$REPO_U" "$SCRIPTS_DIR"
   printf '  bash "%s/gui-down.sh" "%s"\n' "$SCRIPTS_DIR" "$PROFILE"
 fi
