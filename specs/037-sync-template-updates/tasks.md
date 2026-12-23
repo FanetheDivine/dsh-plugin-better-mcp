@@ -14,11 +14,11 @@ description: "Task list for syncing recent two template updates"
 
 **Independent Test**: `.specify/scripts/wait-ci-run.sh` 已移除，`.dsh/skills/release/` 文件通过 `bash -n` 校验，临时 mock `NPM_BIN` 可从 `package.json` 自动推导 `dsh-plugin-better-mcp` 并返回退出码 0，`docs/development.md` 仅移除 `wait-ci-run.sh` 行。
 
-- [ ] T001 [US1] 将 `.specify/scripts/wait-ci-run.sh` 移动至 `.dsh/skills/release/scripts/wait-ci-run.sh`
-- [ ] T002 [P] [US1] 新增 `.dsh/skills/release/scripts/wait-npm-version.sh`（对齐模板 `e139547`）
-- [ ] T003 [P] [US1] 更新 `.dsh/skills/release/SKILL.md` 使用 `./scripts/wait-ci-run.sh <run-id>` 与 `./scripts/wait-npm-version.sh` 并更新失败处理表
-- [ ] T004 [P] [US1] 更新 `docs/development.md` 在「维护 worktree 与轮询脚本」节移除 `wait-ci-run.sh` 行并保留本仓库专有内容
-- [ ] T005 [US1] 运行 `bash -n` 与临时 mock `NPM_BIN` 烟雾检查验证 `.dsh/skills/release/scripts/wait-ci-run.sh` 与 `.dsh/skills/release/scripts/wait-npm-version.sh`
+- [X] T001 [US1] 将 `.specify/scripts/wait-ci-run.sh` 移动至 `.dsh/skills/release/scripts/wait-ci-run.sh`
+- [X] T002 [P] [US1] 新增 `.dsh/skills/release/scripts/wait-npm-version.sh`（对齐模板 `e139547`）
+- [X] T003 [P] [US1] 更新 `.dsh/skills/release/SKILL.md` 使用 `./scripts/wait-ci-run.sh <run-id>` 与 `./scripts/wait-npm-version.sh` 并更新失败处理表
+- [X] T004 [P] [US1] 更新 `docs/development.md` 在「维护 worktree 与轮询脚本」节移除 `wait-ci-run.sh` 行并保留本仓库专有内容
+- [X] T005 [US1] 运行 `bash -n` 与临时 mock `NPM_BIN` 烟雾检查验证 `.dsh/skills/release/scripts/wait-ci-run.sh` 与 `.dsh/skills/release/scripts/wait-npm-version.sh`
 
 **Checkpoint**: 发布轮询脚本与相关技能文档已完成迁移并验证通过。
 
