@@ -41,9 +41,9 @@ description: "Task list for syncing recent two template updates"
 
 **Purpose**: 同步更新 `CHANGELOG.md`，复核宪章原则 V 与原则 VII，并运行全量交付门禁。
 
-- [ ] T008 更新 `CHANGELOG.md` 的 `## Unreleased`，从 `### Added` 的 `.specify/scripts/` 条目移除 `wait-ci-run.sh` 并在 `### Changed` 记录本次两项同步变更
-- [ ] T009 核对全部变更文件无本机绝对路径（宪章原则 V）且保留全部本仓库专有配置
-- [ ] T010 运行 `pnpm format && pnpm run full-check` 并确认退出码为 0
+- [X] T008 更新 `CHANGELOG.md` 的 `## Unreleased`，从 `### Added` 的 `.specify/scripts/` 条目移除 `wait-ci-run.sh` 并在 `### Changed` 记录本次两项同步变更
+- [X] T009 核对全部变更文件无本机绝对路径（宪章原则 V）且保留全部本仓库专有配置
+- [X] T010 运行 `pnpm format && pnpm run full-check` 并确认退出码为 0
 
 ---
 
