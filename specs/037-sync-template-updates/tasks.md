@@ -30,8 +30,8 @@ description: "Task list for syncing recent two template updates"
 
 **Independent Test**: 核对 `package.json` diff 仅改动 `scripts.dev` 与 `scripts.build`，运行 `pnpm build` 退出码为 0 且不输出 info 级打包日志。
 
-- [ ] T006 [US2] 更新 `package.json` 的 `scripts.dev` 与 `scripts.build`，为 `tsdown` 添加 `--logLevel warn`
-- [ ] T007 [US2] 运行 `pnpm build` 验证构建产物、类型声明、`test:dist` 通过及 `tsdown` info 级输出已抑制
+- [X] T006 [US2] 更新 `package.json` 的 `scripts.dev` 与 `scripts.build`，为 `tsdown` 添加 `--logLevel warn`
+- [X] T007 [US2] 运行 `pnpm build` 验证构建产物、类型声明、`test:dist` 通过及 `tsdown` info 级输出已抑制
 
 **Checkpoint**: `dev` 与 `build` 脚本参数同步完成且构建验证通过。
 
