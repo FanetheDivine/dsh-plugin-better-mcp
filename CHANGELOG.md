@@ -4,11 +4,14 @@
 
 ### Added
 
-- `.specify/scripts/wait-pr-checks.sh`、`wait-pr-merge.sh`、`wait-ci-run.sh`：非 TTY 安全的克制输出轮询脚本，替代 `gh pr checks --watch` 与 `gh run watch`。
+- `.specify/scripts/wait-pr-checks.sh`、`wait-pr-merge.sh`：非 TTY 安全的克制输出轮询脚本，替代 `gh pr checks --watch` 与 `gh run watch`。
 - `.dsh/skills/real-device-test/scripts/gui-down.sh`：按 `gui.pid` 精确停止隔离实机 GUI 进程树。
 - `tests/dependency-versions.test.ts`、`tests/pack-report.test.ts` 与 `tests/support/pack-report.ts`：校验 `@deepseek-ai/dsh-*` 及传递依赖锁定与 `npm pack --json` 多形态报告解析边界。
 
 ### Changed
+
+- `pnpm build` 与 `pnpm dev` 为 `tsdown` 传入 `--logLevel warn`，抑制正常构建与热重建的 info 级冗余输出，保留警告与错误。
+- 新增 `.dsh/skills/release/scripts/wait-npm-version.sh` 轮询 npm 上的包版本直到与 `package.json` 一致；`wait-ci-run.sh` 移入 `.dsh/skills/release/scripts/`，`release` skill 通过相对路径 `./scripts/` 调用两个脚本。
 
 - 迁移模板仓库的 Spec Kit 流程与全部 `.dsh/skills/` 技能：对齐 `.specify/templates/`（移除 `checklist-template.md`，新增 `research-template.md`，更新 `spec-template.md` 与 `plan-template.md`），同步 `AGENTS.md` 与 `docs/development.md` 的 7 步主流程、提问规则与提交规范，并将 `.dsh/skills/` 全部 13 个 skill 目录逐文件对齐至模板版本。
 - 升级项目宪章至 v4.0.0（对齐模板 v3.0.0）：重定义原则 II（五项测试原则）、原则 IV 交付门禁统一为 `pnpm format && pnpm run full-check`、新增原则 VII（脚本输出克制）并在 Governance 补充 Spec 阶段门禁表，同步更新模板、技能与文档。
