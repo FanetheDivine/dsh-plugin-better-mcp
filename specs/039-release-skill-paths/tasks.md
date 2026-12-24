@@ -20,7 +20,7 @@ description: "Task list for unifying release skill script invocation paths"
 
 **Purpose**: 确认待修改文件、依赖安装与脚手架路径就绪
 
-- [ ] T001 确认 `.dsh/skills/release/scripts/wait-ci-run.sh` 与 `.dsh/skills/release/scripts/wait-npm-version.sh` 存在，工作区已安装依赖（`pnpm install`），并核对 `.dsh/skills/release/SKILL.md` 与 `CHANGELOG.md` 现状
+- [X] T001 确认 `.dsh/skills/release/scripts/wait-ci-run.sh` 与 `.dsh/skills/release/scripts/wait-npm-version.sh` 存在，工作区已安装依赖（`pnpm install`），并核对 `.dsh/skills/release/SKILL.md` 与 `CHANGELOG.md` 现状
 
 ---
 
