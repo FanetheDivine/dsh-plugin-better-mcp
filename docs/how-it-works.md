@@ -212,8 +212,8 @@ Figma 默认回调与显式 `oauth.redirectUri` 都使用临时回环监听；10
 | 功能 | 等待的服务 | 注册内容 |
 | --- | --- | --- |
 | 字典 | `locale` | `locale.register` 注册 `dsh-plugin-better-mcp` 命名空间的中英文字典 |
-| 侧栏动作 | `slots`、`locale`、`pluginNavigation` | `sidebar.footer.action`，id `better-mcp`、order 52，打开行配置页并显示待鉴权状态 |
-| 配置页 | `slots`、`locale` | `plugins.row.config`，键 `dsh-plugin-better-mcp#better-mcp`，渲染 summary 或内联面板 |
+| 侧栏动作 | `slots`、`locale`、`pluginNavigation` | `sidebar.footer.action`，id `better-mcp`、order 52，调用 `openBundle` 打开组合包页并显示待鉴权状态 |
+| 配置页 | `slots`、`locale` | `plugins.bundle.config`，键 `dsh-plugin-better-mcp`，内联渲染配置面板 |
 
 - 服务缺失时只跳过对应功能，其余功能照常加载。
 - 服务晚于插件就绪时自动加载，撤掉时清理注册。

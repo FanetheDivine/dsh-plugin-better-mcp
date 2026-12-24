@@ -2,8 +2,8 @@
 
 ## 宿主版本
 
-- `@deepseek-ai/dsh-*` 处于 rc 阶段，接口可能在版本间变化。
-- 插件依赖的 `dsh-*` 版本应与运行它的 DSH 版本一致；当前固定为 `0.3.0-rc.1`。
+- `@deepseek-ai/dsh-*` 处于预发布阶段，接口可能在版本间变化。
+- 插件依赖的 `dsh-*` 版本应与运行它的 DSH 版本一致；当前固定为 `0.4.0-alpha.1`。
 - 实机测试自动解析 `package.json` 锁定的 `@deepseek-ai/dsh-*` 版本，在隔离临时缓存目录独立安装，流程见 [real-device-test](../.dsh/skills/real-device-test/SKILL.md)。
 - 仅更新 `package.json` 并运行 `pnpm install` 时，`pnpm-lock.yaml` 可能保留旧版传递 `peerDependencies` 并引发子依赖多版本并存。
 - 版本、传递依赖校验与列入规则见[宪章](../.specify/constitution.md)原则 I。
@@ -66,7 +66,7 @@ pnpm 的 minimum release age 策略会拒绝发布时间过短的包。
 - 只有本插件配置的服务器可编辑；外部插件管理的服务器只读。
 - 配置被更高层覆盖时保存返回 409，配置保持不变。
 - 删除服务器会清除授权与客户端密钥，无法撤销。
-- 前端依赖宿主的 `sidebar.footer.action` 与 `plugins.row.config` 槽位；宿主调整槽位后入口消失。
+- 前端依赖宿主的 `sidebar.footer.action` 与 `plugins.bundle.config` 槽位；宿主调整槽位后入口消失。
 - 前端服务可选：缺失服务对应的功能静默跳过。`pluginNavigation` 缺失时侧栏动作不注册，配置页仍可通过其他入口打开。
 - `ctx.inject` 回调在服务变化时重跑；回调内未经 `ctx.effect` 登记的资源不会清理，会重复注册。
 - 客户端依赖版本与宿主不一致时，槽位或 locale 服务可能不可用。

@@ -209,8 +209,6 @@ const q = (s) => JSON.stringify(s);
 const lines = [
   "# 实机测试隔离配置：停用真实模型，会话与存储写入独立 profile 目录，mock provider 由末尾 insert 加载。",
   `- id: ${plugin}`,
-  "  config:",
-  "    prefix: rdt",
   "- id: hmr",
   "  config:",
   `    root: [${q(path.join(repo, "dist").replace(/\\/g, "/"))}]`,
@@ -255,7 +253,7 @@ fs.writeFileSync(patchFile, lines.join("\n"), "utf8");
 ' "$PDIR/cordis.patch.yml" "$PLUGIN" "$REPO" "$PDIR" "$WELCOME"
 
 mkdir -p "$PDIR_U/test-sessions" "$PDIR_U/test-storage" "$PDIR_U/shots"
-cp "$SCRIPTS_DIR/mock-provider.mjs" "$SCRIPTS_DIR/run-test.mjs" "$PDIR_U/"
+cp "$SCRIPTS_DIR/mock-provider.mjs" "$SCRIPTS_DIR/run-test.mjs" "$SCRIPTS_DIR/test-mcp-server.mjs" "$PDIR_U/"
 
 log "== 6/6 创建并注册专用隔离测试工作区"
 rm -rf "$WORKSPACE_U"

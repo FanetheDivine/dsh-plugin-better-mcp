@@ -1,4 +1,4 @@
-// 实机测试后端驱动：在隔离真实宿主中加载已安装的插件与 mock provider，逐条运行用例。
+// 实机测试后端驱动：在隔离真实宿主中加载已安装的 better-mcp 插件与 mock provider，逐条运行用例。
 // 用法：在隔离 profile 目录运行 node run-test.mjs；RDT_KEEPALIVE=1 时结束后保留运行时。
 // env：DSH_HOME、RDT_REPO、RDT_WORKSPACE、RDT_DSH_PKG 必填（由 setup-env.sh --export 导出）。
 // 结果写入 results.json，全部通过时退出码为 0。
@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { plain, TOOL_NAME } from './mock-provider.mjs';
+import { MANAGE_TOOL, plain } from './mock-provider.mjs';
 
 const root = process.env.RDT_PROFILE_DIR ?? dirname(fileURLToPath(import.meta.url));
 const REPO = process.env.RDT_REPO;
@@ -96,12 +96,23 @@ const handles = [];
 const FIBER_ACTIVE = 2;
 const FIBER_FAILED = 3;
 
-/** 测试使用的基础配置。 */
-const base = { prefix: 'rdt' };
+/** 本地 stdio MCP 服务器脚本路径。 */
+const mcpServerScript = join(root, 'test-mcp-server.mjs');
 
-/** 热更新插件配置并等待插件重新激活。 */
-async function config(patch = {}) {
-  await entry.update({ config: { ...base, ...patch } });
+/** 等待指定工具出现或消失。 */
+async function waitForTool(name, present, timeout = 15000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const exists = app.tools.get(name) !== undefined;
+    if (exists === present) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`等待工具 ${name} (${present ? '出现' : '消失'}) 超时`);
+}
+
+/** 热更新插件配置并等待插件稳定。 */
+async function config(patch = { servers: {} }) {
+  await entry.update({ config: patch });
   await app.loader.await();
 }
 
@@ -117,7 +128,7 @@ async function create(id) {
 }
 
 /** 发送一条用户消息并等待本轮结束，返回本轮的模型请求。 */
-async function turn(agent, text, timeout = 20000) {
+async function turn(agent, text, timeout = 25000) {
   const n = adapter.calls.length;
   agent.followup(
     createUserMessage({ content: [{ type: 'text', text }], source: { kind: 'user' } }),
@@ -151,8 +162,8 @@ const events = (agent) =>
 const typed = (agent, type) => events(agent).filter((e) => e.type === type);
 /** 工具结果的文本。 */
 const toolResults = (agent) => typed(agent, 'tool/result').map((e) => plain([e.data.message]));
-/** 请求中是否携带被测工具。 */
-const hasTool = (call) => (call.tools ?? []).some((t) => t.name === TOOL_NAME);
+/** 请求中是否携带指定工具。 */
+const hasTool = (call, name) => (call.tools ?? []).some((t) => t.name === name);
 
 /** 运行一条用例并记录结果。 */
 async function check(label, fn) {
@@ -167,7 +178,7 @@ async function check(label, fn) {
 }
 
 try {
-  await check('A1 隔离环境、版本对齐、插件装载与仓库 dist 一致', async () => {
+  await check('A1 隔离环境、0.4.0-alpha.1 版本对齐、插件装载与仓库 dist 一致', async () => {
     assert.equal(lockedDshVersions.size, 1, 'package.json 中 @deepseek-ai/dsh-* 版本必须唯一');
     assert.equal(actualDshVersion, expectedDshVersion, '隔离宿主版本与插件锁定版本不一致');
     assert(adapter, 'mock provider 未加载');
@@ -184,45 +195,50 @@ try {
     const hash = (f) => createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 12);
     const sha = hash(join(installed, 'dist', 'index.mjs'));
     assert.equal(sha, hash(join(REPO, 'dist', 'index.mjs')), '加载产物与仓库 dist 不一致');
+    assert(app.tools.get(MANAGE_TOOL), '未注册 mcp_manage 工具');
     return { dshVersion: actualDshVersion, version: version(installed), sha };
   });
   if (results.at(-1)?.status !== 'PASS') throw new Error('装载失败，中止后续用例');
 
-  await check('B1 模型调用 demo_echo 并收到回显', async () => {
-    await config();
-    const a = await create('rdt-echo');
-    const calls = await turn(a, 'ECHO_CASE:hello');
-    assert(hasTool(calls[0]), '首个请求未携带 demo_echo');
-    assert.equal(calls.length, 2, '应为工具调用与最终回复两次请求');
-    const out = toolResults(a);
-    assert.equal(out.length, 1);
-    assert.equal(out[0], `[rdt] (session ${a.id}) hello`);
-    return { toolResult: out[0] };
-  });
-
-  await check('B2 热更新 prefix 后回显使用新前缀', async () => {
+  await check('B1 volatile 配置热更新挂载本地 stdio MCP 服务器（不重挂插件）', async () => {
     const uid = entry.fiber?.uid;
-    await config({ prefix: 'hot' });
+    await config({
+      servers: {
+        demo: {
+          description: 'Isolated RDT stdio MCP server',
+          transport: 'stdio',
+          command: process.execPath,
+          args: [mcpServerScript],
+          lazy: true,
+        },
+      },
+    });
     assert.equal(entry.fiber.state, FIBER_ACTIVE);
-    assert.equal(entry.fiber?.uid, uid, 'volatile 配置不应重新挂载插件');
-    const a = await create('rdt-prefix');
-    await turn(a, 'ECHO_CASE:again');
+    assert.equal(entry.fiber?.uid, uid, 'volatile servers 配置不应重挂插件');
+    await waitForTool('mcp__demo__ping_mcp', true);
+    return { uid, tool: 'mcp__demo__ping_mcp' };
+  });
+
+  await check('B2 lazy 会话可见性：默认隐藏，mcp_manage active 后可见，Turn 结束重置', async () => {
+    const a = await create('rdt-lazy');
+    const calls1 = await turn(a, 'MCP_CASE:demo:hello');
+    assert(hasTool(calls1[0], MANAGE_TOOL), '首轮请求未携带 mcp_manage');
+    assert(!hasTool(calls1[0], 'mcp__demo__ping_mcp'), 'lazy 服务器工具首轮不应可见');
+    assert.equal(calls1.length, 3, '应依次经历 mcp_manage、ping_mcp 与最终回复三次请求');
+    assert(hasTool(calls1[1], 'mcp__demo__ping_mcp'), 'active 后次步请求应携带 ping_mcp');
     const out = toolResults(a);
-    assert(out[0]?.startsWith('[hot] '), `回显前缀错误：${out[0]}`);
-    return { toolResult: out[0], sameInstance: true };
+    assert(
+      out.some((text) => text.includes('pong:hello')),
+      `未收到 MCP 工具输出：${out.join(' | ')}`,
+    );
+
+    // 第二轮验证 turn/end 后默认恢复隐藏
+    const calls2 = await turn(a, 'MCP_CASE:demo:second');
+    assert(!hasTool(calls2[0], 'mcp__demo__ping_mcp'), 'Turn 结束后下一轮默认应再次隐藏');
+    return { turn1Calls: calls1.length, turn2Reset: true };
   });
 
-  await check('B3 demoEnabled=false 时工具不出现在请求中', async () => {
-    await config({ demoEnabled: false });
-    assert.equal(entry.fiber.state, FIBER_ACTIVE);
-    const a = await create('rdt-disabled');
-    const calls = await turn(a, 'ECHO_CASE:off');
-    assert(!calls.some(hasTool), '停用后请求仍携带 demo_echo');
-    assert.equal(toolResults(a).length, 0);
-    return { requests: calls.length };
-  });
-
-  await check('B4 未知配置键使插件加载失败，恢复后重新激活', async () => {
+  await check('B3 严格配置校验拒绝未知键，恢复后重新激活', async () => {
     let rejected = false;
     try {
       await config({ unknownKey: 1 });
@@ -231,36 +247,10 @@ try {
       assert.match(String(e), /unknown config key/, `错误信息应指出未知键：${e}`);
     }
     if (!rejected) assert.equal(entry.fiber.state, FIBER_FAILED, '未知键时插件应处于加载失败状态');
-    const a = await create('rdt-bad-config');
-    const calls = await turn(a, 'ECHO_CASE:bad');
-    assert(!calls.some(hasTool), '加载失败时请求仍携带 demo_echo');
-    await config();
+    await config({ servers: {} });
+    await waitForTool('mcp__demo__ping_mcp', false);
     assert.equal(entry.fiber.state, FIBER_ACTIVE, '恢复配置后插件应重新激活');
     return { rejectedAtUpdate: rejected, recovered: true };
-  });
-
-  await check('B5 热重载不重启：工具随配置重新注册', async () => {
-    await config({ prefix: 'rdt', demoEnabled: true });
-    const uid = entry.fiber?.uid;
-    assert(uid, '插件未激活');
-    const description = () => app.tools.get(TOOL_NAME)?.description ?? '';
-
-    await config({ demoEnabled: true, prefix: 'live' });
-    assert.equal(entry.fiber?.uid, uid, '改 prefix 后插件被重新挂载');
-    assert(description().includes('live'), `工具说明未使用新前缀：${description()}`);
-
-    await config({ demoEnabled: false, prefix: 'live' });
-    assert.equal(entry.fiber?.uid, uid, '注销工具时插件被重新挂载');
-    assert.equal(app.tools.get(TOOL_NAME), undefined, '关闭后工具仍然注册');
-
-    await config({ demoEnabled: true, prefix: 'back' });
-    assert.equal(entry.fiber?.uid, uid, '注册工具时插件被重新挂载');
-    assert(description().includes('back'), `工具未按新前缀重新注册：${description()}`);
-
-    const a = await create('rdt-hot');
-    await turn(a, 'ECHO_CASE:hot');
-    assert.equal(toolResults(a)[0], `[back] (session ${a.id}) hot`);
-    return { uid, prefix: 'back' };
   });
 
   writeFileSync(join(root, 'results.json'), JSON.stringify(results, null, 2));
