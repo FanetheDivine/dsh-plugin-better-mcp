@@ -19,3 +19,4 @@
 - 重构 `.dsh/skills/real-device-test/` 强制四重隔离（同版本独立 `@deepseek-ai/dsh`、独立 `DSH_HOME`、独立 profile 与独立非仓库 `test-workspace`），修复 `setup-env.sh` 残留配置并适配 `mcp-cases.mjs`、`visibility-cases.mjs` 与 `mcp-browser-cases.mjs`。
 - 调整 `package.json` 的 `release` 脚本顺序为先 `pnpm format && pnpm run full-check` 再 `npm version patch`。
 - 实机测试 `gui-up.sh` 在期望端口被占用时保持占用进程运行，改由系统分配空闲端口并从启动日志导出实际端口为 `RDT_GUI_PORT`；新增 `tests/gui-up.test.ts`，同步 `real-device-test` skill 的端口说明。
+- 升级宿主与 vendored 依赖至 `0.4.0-alpha.1`（同步更新 `pnpm-workspace.yaml` 与 `pnpm-lock.yaml`）；客户端配置页迁至公开的 `plugins.bundle.config` 槽位与 `ctx.pluginNavigation.openBundle`，并适配隔离实机测试脚本与技术文档。
