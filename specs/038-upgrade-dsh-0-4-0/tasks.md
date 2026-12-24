@@ -105,8 +105,8 @@ description: "Tasks for upgrading DSH host to 0.4.0-alpha.1 and migrating to bun
 
 **Purpose**: 同步技术文档、审查测试合规性并完成交付前全量门禁。
 
-- [ ] T017 [P] 更新 `docs/how-it-works.md` 与 `docs/known-risks.md`（同步宿主版本说明、`plugins.bundle.config` 与 `openBundle` 描述，遵守写作规范与单归属原则）
-- [ ] T018 对照 `.specify/constitution.md` 原则 II 审查全部新增/修改测试，随后运行 `pnpm format && pnpm run full-check`、`pnpm peers check` 与 `pnpm dedupe --check`
+- [X] T017 [P] 更新 `docs/how-it-works.md` 与 `docs/known-risks.md`（同步宿主版本说明、`plugins.bundle.config` 与 `openBundle` 描述，遵守写作规范与单归属原则）
+- [X] T018 对照 `.specify/constitution.md` 原则 II 审查全部新增/修改测试，随后运行 `pnpm format && pnpm run full-check`、`pnpm peers check` 与 `pnpm dedupe --check`
 
 ---
 
