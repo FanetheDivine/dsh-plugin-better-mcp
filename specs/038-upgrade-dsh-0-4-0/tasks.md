@@ -22,7 +22,7 @@ description: "Tasks for upgrading DSH host to 0.4.0-alpha.1 and migrating to bun
 
 **Purpose**: 核对当前工作树与隔离环境前置条件。
 
-- [ ] T001 核对 `package.json`、`pnpm-workspace.yaml` 与 `.dsh/skills/real-device-test/scripts/` 当前状态
+- [X] T001 核对 `package.json`、`pnpm-workspace.yaml` 与 `.dsh/skills/real-device-test/scripts/` 当前状态
 
 ---
 
@@ -44,13 +44,13 @@ description: "Tasks for upgrading DSH host to 0.4.0-alpha.1 and migrating to bun
 
 > **NOTE**: 确认 `tests/dependency-versions.test.ts` 已在仓库中定义版本对齐与 `minimumReleaseAgeExclude` 校验规则，先更新版本后如实暴露锁文件与排除列表缺口，再完成同步。
 
-- [ ] T002 [US1] 核对 `tests/dependency-versions.test.ts` 与 `tests/package-pack.test.ts` 的校验边界在 `0.4.0-alpha.1` 下的适用性
+- [X] T002 [US1] 核对 `tests/dependency-versions.test.ts` 与 `tests/package-pack.test.ts` 的校验边界在 `0.4.0-alpha.1` 下的适用性
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] 更新 `package.json` 中全部 `@deepseek-ai/dsh-*` `devDependencies` 至 `0.4.0-alpha.1`，并将 `@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader`、`@deepseek-ai/schemastery` 分别更新为 `~4.2.2-alpha.3`、`~1.2.2-alpha.3`、`~3.20.2-alpha.3`
-- [ ] T004 [US1] 更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 并运行 `pnpm install` 刷新 `pnpm-lock.yaml`，保证全部 `@deepseek-ai/*` 锁文件条目唯一且列入排除列表
-- [ ] T005 [US1] 运行 `pnpm peers check`、`pnpm dedupe --check`、`pnpm run test:code -- tests/dependency-versions.test.ts` 与 `pnpm format && pnpm run full-check`
+- [X] T003 [US1] 更新 `package.json` 中全部 `@deepseek-ai/dsh-*` `devDependencies` 至 `0.4.0-alpha.1`，并将 `@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader`、`@deepseek-ai/schemastery` 分别更新为 `~4.2.2-alpha.3`、`~1.2.2-alpha.3`、`~3.20.2-alpha.3`
+- [X] T004 [US1] 更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 并运行 `pnpm install` 刷新 `pnpm-lock.yaml`，保证全部 `@deepseek-ai/*` 锁文件条目唯一且列入排除列表
+- [X] T005 [US1] 运行 `pnpm peers check`、`pnpm dedupe --check`、`pnpm run test:code -- tests/dependency-versions.test.ts` 与 `pnpm format && pnpm run full-check`
 
 **Checkpoint**: `0.4.0-alpha.1` 依赖对齐完成，构建、类型、单测与打包回归全部通过。
 
