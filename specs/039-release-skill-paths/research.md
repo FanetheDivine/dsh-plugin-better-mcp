@@ -13,3 +13,14 @@
   - 原则 III：在特性分支推流与合并前同步更新 `CHANGELOG.md` 的 `## Unreleased`。
   - 原则 V：仓库内全部路径使用仓库相对路径，禁止本机绝对路径。
   - 原则 VII：`.dsh/skills/*/SKILL.md` 属于规范范围，命令片段保持简洁可读。
+
+## Technical Decisions
+
+### Decision 1: `release` skill 命令块路径基准
+
+- **Decision**: 在 `.dsh/skills/release/SKILL.md` 的 `sh` 代码块中使用仓库根目录相对路径 `.dsh/skills/release/scripts/wait-ci-run.sh <run-id>` 与 `.dsh/skills/release/scripts/wait-npm-version.sh`，并在 `CHANGELOG.md` 的 `## Unreleased` 记录本次变更。
+- **Rationale**: 与仓库内 `speckit-worktree-create`、`speckit-worktree-finish` 及 `real-device-test` 的 `sh` 命令块约定一致；命令在主工作区根目录执行时无需切换目录或改写路径，也避免了与仓库根目录 `scripts/` 混淆。
+- **Alternatives considered**:
+  - 维持 `./scripts/...` 并在文档中补充切换目录说明：与其余 skill 的仓库根基准冲突，且直接复制执行易报错。
+  - 将两个脚本迁回 `.specify/scripts/`：两脚本仅为 `release` skill 专用，保留在 `.dsh/skills/release/scripts/` 内聚性更好。
+
