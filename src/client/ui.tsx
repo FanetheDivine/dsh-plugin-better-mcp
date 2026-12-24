@@ -331,11 +331,6 @@ export const CLIENT_STYLES = String.raw`
   align-items: center;
   gap: 4px;
 }
-.better-mcp-summary {
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-  line-height: 18px;
-}
 .better-mcp-button {
   display: inline-flex;
   flex: none;

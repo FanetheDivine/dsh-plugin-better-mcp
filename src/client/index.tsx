@@ -4,7 +4,7 @@
  */
 import type { Context } from '@deepseek-ai/cordis';
 import type {} from '@deepseek-ai/dsh-client-locale/client';
-// Type-only：拉取 plugins.row.config 槽位声明。
+// Type-only：拉取 plugins.bundle.config 槽位声明。
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client';
 // Type-only：拉取 ctx.slots 服务。
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client';
@@ -19,25 +19,15 @@ import { en, NS, zh } from './locales.ts';
 import { McpPanel, startStatusPolling } from './panel.tsx';
 import { ClientStyles, McpIcon } from './ui.tsx';
 
-/** 插件包名，用于拼接配置页的槽位键。 */
+/** 插件包名，用于配置页槽位键与跨插件跳转。 */
 export const PACKAGE_NAME = 'dsh-plugin-better-mcp';
 
-/** 插件行 id。 */
+/** 侧栏底部动作 id。 */
 export const ROW_ID = 'better-mcp';
 
-/** 配置页的槽位键。 */
-export const ROW_KEY = `${PACKAGE_NAME}#${ROW_ID}`;
-
-/** 打开本插件的行配置页。 */
+/** 打开本插件组合包详情内的配置页。 */
 export function openPluginConfig(ctx: Context): void {
   ctx.pluginNavigation.openBundle(PACKAGE_NAME);
-  // 宿主的 main 槽位键未纳入 SlotMap 类型声明。
-  const entry = ctx.slots
-    .entries('main' as never)
-    .find((candidate) => candidate.options.key === 'plugins');
-  const store = entry?.store;
-  if (store === undefined || typeof store === 'function') return;
-  store.create().actions.setView?.({ kind: 'row', name: PACKAGE_NAME, rowId: ROW_ID });
 }
 
 /** 判断快照中是否存在待鉴权 OAuth 服务器。 */
@@ -100,21 +90,7 @@ function SidebarAction({
 }
 
 /** 插件页配置项。 */
-function ConfigPage({
-  t,
-  view,
-}: {
-  t: TranslateNS<typeof NS>;
-  view: 'summary' | 'page';
-}): JSX.Element {
-  if (view === 'summary') {
-    return (
-      <>
-        <ClientStyles />
-        <div className="better-mcp-summary">{t('summary')}</div>
-      </>
-    );
-  }
+function ConfigPage({ t }: { t: TranslateNS<typeof NS> }): JSX.Element {
   return <McpPanel t={t} variant="page" />;
 }
 
@@ -135,8 +111,11 @@ export function apply(ctx: Context): void {
     );
   });
   ctx.inject(['slots', 'locale'], (ctx) => {
-    ctx.slots.inject('plugins.row.config', () =>
-      ctx.slots.register({ name: 'plugins.row.config', key: ROW_KEY, locale: NS }, ConfigPage),
+    ctx.slots.inject('plugins.bundle.config', () =>
+      ctx.slots.register(
+        { name: 'plugins.bundle.config', key: PACKAGE_NAME, locale: NS },
+        ConfigPage,
+      ),
     );
   });
 }

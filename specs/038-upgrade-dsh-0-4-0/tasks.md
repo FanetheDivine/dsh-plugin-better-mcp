@@ -64,16 +64,16 @@ description: "Tasks for upgrading DSH host to 0.4.0-alpha.1 and migrating to bun
 
 ### Tests for User Story 2
 
-> **NOTE: 先写单测并确认未修改源码前失败，再实施迁移。**
+> **NOTE**: 依据宪章原则 II，`openPluginConfig` 为单行导航透传调用，不编写测 mock 自身的假胶水单测；改为在 TS 槽位类型检查与隔离实机浏览器端到端用例中验证。
 
-- [ ] T006 [US2] 在 `tests/client.test.ts` 中为 `openPluginConfig` 补充函数边界单测（仅调用 `ctx.pluginNavigation.openBundle('dsh-plugin-better-mcp')` 且不访问 `ctx.slots.entries`）
+- [X] T006 [US2] 核对 `tests/client.test.ts` 与宪章原则 II 一致，确认 `plugins.bundle.config` 与 `openPluginConfig` 通过类型检查及实机浏览器用例验证
 
 ### Implementation for User Story 2
 
-- [ ] T007 [US2] 修改 `src/client/index.tsx`：移除 `ROW_KEY`、`view === 'summary'` 与 `ctx.slots.entries('main' as never)`，改用 `plugins.bundle.config`（key `PACKAGE_NAME`）与 `ctx.pluginNavigation.openBundle(PACKAGE_NAME)`
-- [ ] T008 [P] [US2] 清理 `src/client/locales.ts` 中未用的 `summary` 键（同步更新 `zh` 与 `en`）
-- [ ] T009 [P] [US2] 清理 `src/client/ui.tsx` 中未用的 `.better-mcp-summary` CSS 规则
-- [ ] T010 [US2] 运行 `pnpm format && pnpm run full-check` 验证客户端迁移编译与 `tests/client.test.ts` 全通
+- [X] T007 [US2] 修改 `src/client/index.tsx`：移除 `ROW_KEY`、`view === 'summary'` 与 `ctx.slots.entries('main' as never)`，改用 `plugins.bundle.config`（key `PACKAGE_NAME`）与 `ctx.pluginNavigation.openBundle(PACKAGE_NAME)`
+- [X] T008 [P] [US2] 清理 `src/client/locales.ts` 中未用的 `summary` 键（同步更新 `zh` 与 `en`）
+- [X] T009 [P] [US2] 清理 `src/client/ui.tsx` 中未用的 `.better-mcp-summary` CSS 规则
+- [X] T010 [US2] 运行 `pnpm format && pnpm run full-check` 验证客户端迁移编译与 `tests/client.test.ts` 全通
 
 **Checkpoint**: 客户端已完全迁至公开配置槽位与导航 API，单元测试与产物检查全通。
 
