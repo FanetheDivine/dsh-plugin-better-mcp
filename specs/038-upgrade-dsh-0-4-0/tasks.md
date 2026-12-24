@@ -87,15 +87,15 @@ description: "Tasks for upgrading DSH host to 0.4.0-alpha.1 and migrating to bun
 
 ### Tests & Scripts for User Story 3
 
-- [ ] T011 [P] [US3] 更新 `.dsh/skills/real-device-test/scripts/setup-env.sh`：移除模板 `prefix: rdt` 配置项，保留四重隔离校验与 `0.4.0-alpha.1` 宿主安装
-- [ ] T012 [P] [US3] 更新 `.dsh/skills/real-device-test/scripts/mock-provider.mjs`：适配 `better-mcp` 实机场景（识别 `MCP_CASE:` 标记并驱动 `mcp_manage` 与 mock MCP 工具调用）
-- [ ] T013 [P] [US3] 更新 `.dsh/skills/real-device-test/scripts/run-test.mjs`：覆盖 A1 隔离装载与 `0.4.0-alpha.1` 对齐、B1 `servers` 热更新挂载与工具声明、B2 `mcp_manage` 懒加载可见性与 Turn 结束重置、B3 非法配置键拒绝与恢复
-- [ ] T014 [P] [US3] 更新 `.dsh/skills/real-device-test/scripts/browser-test.mjs`：覆盖 C1 插件页激活状态、C2 侧栏 MCP 按钮直达 `plugins.bundle.config` 面板、C3 面板增改删服务器写回 `cordis.patch.yml`、C4 会话发送 `MCP_CASE` 验证面板与对话联动、C5 控制台/页面零报错
-- [ ] T015 [P] [US3] 更新 `.dsh/skills/real-device-test/SKILL.md` 中的阶段 2/3 用例说明表格以匹配 `better-mcp` 实际用例
+- [X] T011 [P] [US3] 更新 `.dsh/skills/real-device-test/scripts/setup-env.sh`：移除模板 `prefix: rdt` 配置项，保留四重隔离校验与 `0.4.0-alpha.1` 宿主安装
+- [X] T012 [P] [US3] 更新 `.dsh/skills/real-device-test/scripts/mock-provider.mjs`：适配 `better-mcp` 实机场景（识别 `MCP_CASE:` 标记并驱动 `mcp_manage` 与 mock MCP 工具调用）
+- [X] T013 [P] [US3] 更新 `.dsh/skills/real-device-test/scripts/run-test.mjs`：覆盖 A1 隔离装载与 `0.4.0-alpha.1` 对齐、B1 `servers` 热更新挂载与工具声明、B2 `mcp_manage` 懒加载可见性与 Turn 结束重置、B3 非法配置键拒绝与恢复
+- [X] T014 [P] [US3] 更新 `.dsh/skills/real-device-test/scripts/browser-test.mjs`：覆盖 C1 插件页激活状态、C2 侧栏 MCP 按钮直达 `plugins.bundle.config` 面板、C3 面板增改删服务器写回 `cordis.patch.yml`、C4 会话发送 `MCP_CASE` 验证面板与对话联动、C5 控制台/页面零报错
+- [X] T015 [P] [US3] 更新 `.dsh/skills/real-device-test/SKILL.md` 中的阶段 2/3 用例说明表格以匹配 `better-mcp` 实际用例
 
 ### Execution & Verification for User Story 3
 
-- [ ] T016 [US3] 执行隔离实机测试全流程（`setup-env.sh`、`run-test.mjs`、`gui-up.sh`、`browser-test.mjs`、`gui-down.sh`），记录结果并清理 `$RDT_RUN_ROOT`
+- [X] T016 [US3] 执行隔离实机测试全流程（`setup-env.sh`、`run-test.mjs`、`gui-up.sh`、`browser-test.mjs`、`gui-down.sh`），记录结果并清理 `$RDT_RUN_ROOT`
 
 **Checkpoint**: 在隔离真实 `@deepseek-ai/dsh@0.4.0-alpha.1` 中完成前后端全链路实机验收。
 

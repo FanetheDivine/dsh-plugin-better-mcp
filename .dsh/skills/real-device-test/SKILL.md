@@ -53,12 +53,10 @@ eval "$(bash .dsh/skills/real-device-test/scripts/setup-env.sh --export "$(pwd)"
 
 | 用例 | 断言 |
 | --- | --- |
-| A1 隔离装载 | 隔离不变量与宿主版本对齐，插件已激活，版本和 `dist/index.mjs` 哈希与仓库一致 |
-| B1 工具调用 | 请求携带 `demo_echo`，工具结果为 `[rdt] (session <id>) hello` |
-| B2 热更新 | 修改 `prefix` 后回显使用新前缀，插件实例不变 |
-| B3 关闭工具 | `demoEnabled: false` 时请求不含 `demo_echo` |
-| B4 配置错误 | 未知配置键使插件加载失败，恢复后重新激活 |
-| B5 热重载不重启 | 改 `prefix`、关开 `demoEnabled` 后 `fiber.uid` 不变，工具说明随新前缀重新注册 |
+| A1 隔离装载 | 隔离不变量与宿主版本对齐，插件已激活，`mcp_manage` 已注册，版本和 `dist/index.mjs` 哈希与仓库一致 |
+| B1 热更新挂载 | volatile 更新 `servers` 后自动挂载本地 stdio MCP 服务器且不重挂插件 |
+| B2 懒加载可见性 | `lazy: true` 服务器首轮隐藏，`mcp_manage` active 后可见并执行，Turn 结束后恢复隐藏 |
+| B3 配置恢复 | 未知配置键使插件拒绝或加载失败，恢复 `{ servers: {} }` 后重新激活 |
 
 结果写入 `$RDT_PROFILE_DIR/results.json`，全通退出码为 0。
 
@@ -71,12 +69,11 @@ node .dsh/skills/real-device-test/scripts/browser-test.mjs
 
 | 用例 | 操作 | 断言 |
 | --- | --- | --- |
-| C1 对话冒烟 | 在隔离工作区输入 `ECHO_CASE:gui` 并发送 | 回复含 `mock：工具返回 [`，展开本轮后出现 `demo_echo` 工具卡片 |
-| C2 插件页 | 打开插件页 | 已安装插件列出被测插件，启用开关为开 |
-| C3 前端示例 | 在已打开的会话中查看输入区上方 | 示例行可见，点击按钮后计数递增 |
-| C4 配置页保存 | 插件页 → 包详情 → 行「配置」，改前缀并保存，再新建会话发送 `ECHO_CASE:<新前缀>` | `cordis.patch.yml` 写入新前缀，回显使用新前缀，GUI 不重启 |
-| C5 非法前缀 | 在配置页输入空白前缀 | 提示非法前缀，保存按钮禁用，配置不变 |
-| C6 控制台零报错 | 全程监听 `console.error` 与 `pageerror` | 报错条数为 0 |
+| C1 侧栏直达配置页 | 点击侧栏 MCP 入口按钮 | 直接打开组合包详情页并渲染 `plugins.bundle.config` 面板，启用开关为开 |
+| C2 新增服务器 | 在组合包面板新增并保存 `gui_demo` | `cordis.patch.yml` 写入配置，面板列出 `gui_demo` |
+| C3 对话链路 | 在隔离工作区新建会话发送 `MCP_CASE:gui_demo:browser` | 经 `mcp_manage` 激活并调用 MCP 返回 `pong:browser`，工具卡片可见 |
+| C4 删除服务器 | 在面板删除 `gui_demo` 并确认 | `cordis.patch.yml` 清理对应配置 |
+| C5 控制台零报错 | 全程监听 `console.error` 与 `pageerror` | 报错条数为 0 |
 
 结果写入 `$RDT_PROFILE_DIR/browser-results.json`，截图写入 `$RDT_PROFILE_DIR/shots/`。
 
