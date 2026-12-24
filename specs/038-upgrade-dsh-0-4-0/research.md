@@ -22,4 +22,20 @@
 
 ## Technical Decisions
 
-*(To be populated in `/speckit-plan` Phase 0)*
+### Decision 1: 宿主与 vendored 依赖升级版本
+
+- **Decision**: 将 `package.json` `devDependencies` 中全部 `@deepseek-ai/dsh-*` 锁定为 `0.4.0-alpha.1`，将 `@deepseek-ai/cordis`、`@deepseek-ai/cordis-plugin-loader`、`@deepseek-ai/schemastery` 分别设为 `~4.2.2-alpha.3`、`~1.2.2-alpha.3`、`~3.20.2-alpha.3`（与 `@deepseek-ai/dsh@0.4.0-alpha.1` 一致），并同步更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 与 `pnpm-lock.yaml`。
+- **Rationale**: npm 上 `@deepseek-ai/dsh` 最新发布为 `0.4.0-alpha.1`，其 vendored 依赖为 `4.2.2-alpha.3` / `1.2.2-alpha.3` / `3.20.2-alpha.3`；原有 `~4.2.0` 等范围在 semver 下不匹配 `-alpha.3` 预发布后缀。升级后运行 `pnpm peers check`、`pnpm dedupe --check` 与 `tests/dependency-versions.test.ts` 保证锁文件版本唯一。
+- **Alternatives considered**: 升级到 `0.3.0-rc.4`（`latest` tag）或 `0.3.0-rc.5`（`next` tag）；因用户要求升级到最新版本（`0.4.0-alpha.1`），且已静态核查 `0.4.0-alpha.1` 对本插件无破坏性 API 变更，故直接对齐 `0.4.0-alpha.1`。
+
+### Decision 2: 配置页槽位与跨插件导航正规写法
+
+- **Decision**: 将配置页从 `plugins.row.config`（`ROW_KEY`）迁移至 `plugins.bundle.config`（`key: PACKAGE_NAME`），直接渲染 `<McpPanel t={t} variant="page" />`；`openPluginConfig(ctx)` 仅调用公开 API `ctx.pluginNavigation.openBundle(PACKAGE_NAME)`，移除对 `ctx.slots.entries('main' as never)` 及私有 `store` 的访问，并清理不再使用的 `ROW_KEY`、`view === 'summary'` 分支、`summary` 字典键与 `.better-mcp-summary` 样式。
+- **Rationale**: 本插件仅含单一插件行 `better-mcp`，`ui-plugin-manager` 公开契约中 `plugins.bundle.config` 专为单组合包整体配置页设计，与 `ctx.pluginNavigation.openBundle` 配合即可一次直达面板，不依赖内部 `navigation-store`。
+- **Alternatives considered**: 保留 `plugins.row.config` 并在侧栏点击后停留在组合包详情页等待用户二次点击进入行页面；操作链路多一步且没有必要，故采用 `plugins.bundle.config`。
+
+### Decision 3: 隔离实机测试脚本适配 `better-mcp` 与 `0.4.0-alpha.1`
+
+- **Decision**: 更新 `.dsh/skills/real-device-test/scripts/`（`setup-env.sh`、`mock-provider.mjs`、`run-test.mjs`、`browser-test.mjs`、`SKILL.md`），移除模板残留的 `prefix: rdt` 与 `demo_echo` 逻辑，改为验证 `better-mcp` 真实宿主装载、`servers` 热更新、`mcp_manage` 懒加载可见性控制、侧栏入口点击直达 `plugins.bundle.config` 面板以及增改服务器表单交互。
+- **Rationale**: 现有实机脚本来自模板占位实现（注入未知键 `prefix: rdt` 会被 `better-mcp` 严格校验拒绝），必须适配真实插件与 `0.4.0-alpha.1` 宿主才能完成端到端验收。
+- **Alternatives considered**: 仅手动启动 GUI 人工点击验证；缺少可复现的脚本化断言，不符合宪章原则 II 的实机验证要求。
