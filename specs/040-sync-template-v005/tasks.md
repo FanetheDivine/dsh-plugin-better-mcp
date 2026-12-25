@@ -20,7 +20,7 @@ description: "Task list for syncing dsh-plugin-template v0.0.4 -> v0.0.5 updates
 
 **Purpose**: 确认 worktree 依赖与同步目标文件基线就绪
 
-- [ ] T001 在当前 worktree 确认或安装依赖（`pnpm install --frozen-lockfile`），并确认 `dsh-plugin-template` 的 `v0.0.4` 至 `v0.0.5` 变更清单与本插件定制位置
+- [X] T001 在当前 worktree 确认或安装依赖（`pnpm install --frozen-lockfile`），并确认 `dsh-plugin-template` 的 `v0.0.4` 至 `v0.0.5` 变更清单与本插件定制位置
 
 ---
 
