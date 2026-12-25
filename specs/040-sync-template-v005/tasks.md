@@ -73,8 +73,8 @@ description: "Task list for syncing dsh-plugin-template v0.0.4 -> v0.0.5 updates
 
 ### Implementation for User Story 3
 
-- [ ] T017 [US3] 在 `CHANGELOG.md` 的 `## Unreleased` 下补充本次同步 `dsh-plugin-template` `v0.0.4 → v0.0.5` 的变更记录（`### Changed` 与 `### Fixed`） in `CHANGELOG.md`
-- [ ] T018 [US3] 对照 `.specify/constitution.md` 原则 II、III、IV、V、VII 审查全部变更文件及 `specs/040-sync-template-v005/`，并执行 `specs/040-sync-template-v005/quickstart.md` 与 `pnpm format && pnpm run full-check` in `CHANGELOG.md`
+- [X] T017 [US3] 在 `CHANGELOG.md` 的 `## Unreleased` 下补充本次同步 `dsh-plugin-template` `v0.0.4 → v0.0.5` 的变更记录（`### Changed` 与 `### Fixed`） in `CHANGELOG.md`
+- [X] T018 [US3] 对照 `.specify/constitution.md` 原则 II、III、IV、V、VII 审查全部变更文件及 `specs/040-sync-template-v005/`，并执行 `specs/040-sync-template-v005/quickstart.md` 与 `pnpm format && pnpm run full-check` in `CHANGELOG.md`
 
 ---
 
