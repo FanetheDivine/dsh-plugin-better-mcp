@@ -20,3 +20,20 @@
   - 原则 IV：交付门禁为 `pnpm format && pnpm run full-check`。
   - 原则 V：全部跟踪文件仅使用仓库内相对路径或公开引用，禁止出现本机绝对路径。
   - 原则 VII：轮询脚本单次 Node 解析保持原有克制输出契约。
+
+## Technical Decisions
+
+### Decision 1: 同步范围与定制保留策略
+
+- **Decision**: 将 `dsh-plugin-template` 在 `v0.0.4` 至 `v0.0.5` 之间的 10 个无定制文件（含 6 个脚本的 `100755` 权限位）全量同步，对 `.dsh/skills/real-device-test/SKILL.md`、`scripts/browser-test.mjs` 与 `scripts/setup-env.sh` 实施定点合并以保留 `dsh-plugin-better-mcp` 专有定制，排除模板发版元数据（`package.json` 版本号、`changelogs/CHANGE.0.0.5.md` 与 `specs/`）。
+- **Rationale**: 逐文件比对证明上述 10 个文件与 `v0.0.4` 基线完全一致，直接同步零冲突；3 个定制文件的专有逻辑与 `v0.0.5` 变更区块正交，三向合并可无损保留全部插件定制。
+- **Alternatives considered**:
+  - 整体覆盖 `.dsh/skills/real-device-test/`：会丢失本插件的 MCP 实机测试用例与 `test-mcp-server.mjs` 环境准备定制。
+  - 同步改写本仓库历史 `specs/*/quickstart.md` 中的 `bash` 前缀：历史 spec 为已归档过程记录，沿用 `specs/037` 与 `specs/039` 的做法保持原样。
+
+### Decision 2: 实机测试与工作流脚本验证方式
+
+- **Decision**: 遵循宪章原则 II（禁止在 `tests/` 中新增仓库或工作流 shell 脚本测试），通过 `bash -n` 静态语法检查、`git ls-files --stage` 权限位检查、直接以仓库根相对路径执行 `--help`、以及在临时目录使用 mock 环境验证 `gui-down.sh --clean` / `wait-pr-merge.sh` / `create-worktree.sh` 行为边界，最后执行 `pnpm format && pnpm run full-check`。
+- **Rationale**: 既满足原则 II 对测试范围的硬约束，又能实测验证本次同步的 CLI 参数、权限位、单次 Node 解析与防误删守卫。
+- **Alternatives considered**:
+  - 在 `tests/` 新增 vitest 脚本单测：违反宪章原则 II 对禁止测试仓库与工作流 shell 脚本的规定。
