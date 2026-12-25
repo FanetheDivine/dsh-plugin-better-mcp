@@ -32,14 +32,14 @@ description: "Task list for syncing dsh-plugin-template v0.0.4 -> v0.0.5 updates
 
 ### Implementation for User Story 1
 
-- [ ] T002 [P] [US1] 同步 `.dsh/skills/real-device-test/references/pitfalls.md`（移除 `setup-env.sh` 示例的 `bash` 前缀与位置路径参数） in `.dsh/skills/real-device-test/references/pitfalls.md`
-- [ ] T003 [P] [US1] 同步 `.dsh/skills/real-device-test/scripts/gui-up.sh`（支持 `--help` 与缺省 `RDT_PROFILE`，移除内部 `bash` 前缀） in `.dsh/skills/real-device-test/scripts/gui-up.sh`
-- [ ] T004 [P] [US1] 同步 `.dsh/skills/real-device-test/scripts/gui-down.sh`（统一 `#!/usr/bin/env bash`，支持 `--help`、`--clean` 与缺省 `RDT_PROFILE`，并更新 Git 权限为 `100755`） in `.dsh/skills/real-device-test/scripts/gui-down.sh`
-- [ ] T005 [P] [US1] 补齐 `.dsh/skills/release/scripts/wait-npm-version.sh` 的 Git 可执行权限 `100755` in `.dsh/skills/release/scripts/wait-npm-version.sh`
-- [ ] T006 [P] [US1] 三向合并 `.dsh/skills/real-device-test/SKILL.md`（更新阶段 1/3/4 命令块为直接调用并补充 `--clean` 说明，保留 A1/B1–B3 与 C1–C5 用例表） in `.dsh/skills/real-device-test/SKILL.md`
-- [ ] T007 [P] [US1] 三向合并 `.dsh/skills/real-device-test/scripts/browser-test.mjs`（更新 `RDT_GUI_URL` 报错提示中的 `gui-up.sh` 调用路径，保留本插件全部浏览器用例） in `.dsh/skills/real-device-test/scripts/browser-test.mjs`
-- [ ] T008 [P] [US1] 三向合并 `.dsh/skills/real-device-test/scripts/setup-env.sh`（合入 `#!/usr/bin/env bash`、`--export`/`--profile`/`--help`、缺省当前目录与 `package.json` 校验及直接调用输出提示，保留无 `prefix: rdt` 补丁模板与 `test-mcp-server.mjs` 复制定制） in `.dsh/skills/real-device-test/scripts/setup-env.sh`
-- [ ] T009 [US1] 验证 Phase 2 全部脚本通过 `bash -n`、`--help` 直接执行与 `gui-down.sh --clean` 隔离边界检查（依赖 T002–T008） in `.dsh/skills/real-device-test/`
+- [X] T002 [P] [US1] 同步 `.dsh/skills/real-device-test/references/pitfalls.md`（移除 `setup-env.sh` 示例的 `bash` 前缀与位置路径参数） in `.dsh/skills/real-device-test/references/pitfalls.md`
+- [X] T003 [P] [US1] 同步 `.dsh/skills/real-device-test/scripts/gui-up.sh`（支持 `--help` 与缺省 `RDT_PROFILE`，移除内部 `bash` 前缀） in `.dsh/skills/real-device-test/scripts/gui-up.sh`
+- [X] T004 [P] [US1] 同步 `.dsh/skills/real-device-test/scripts/gui-down.sh`（统一 `#!/usr/bin/env bash`，支持 `--help`、`--clean` 与缺省 `RDT_PROFILE`，并更新 Git 权限为 `100755`） in `.dsh/skills/real-device-test/scripts/gui-down.sh`
+- [X] T005 [P] [US1] 补齐 `.dsh/skills/release/scripts/wait-npm-version.sh` 的 Git 可执行权限 `100755` in `.dsh/skills/release/scripts/wait-npm-version.sh`
+- [X] T006 [P] [US1] 三向合并 `.dsh/skills/real-device-test/SKILL.md`（更新阶段 1/3/4 命令块为直接调用并补充 `--clean` 说明，保留 A1/B1–B3 与 C1–C5 用例表） in `.dsh/skills/real-device-test/SKILL.md`
+- [X] T007 [P] [US1] 三向合并 `.dsh/skills/real-device-test/scripts/browser-test.mjs`（更新 `RDT_GUI_URL` 报错提示中的 `gui-up.sh` 调用路径，保留本插件全部浏览器用例） in `.dsh/skills/real-device-test/scripts/browser-test.mjs`
+- [X] T008 [P] [US1] 三向合并 `.dsh/skills/real-device-test/scripts/setup-env.sh`（合入 `#!/usr/bin/env bash`、`--export`/`--profile`/`--help`、缺省当前目录与 `package.json` 校验及直接调用输出提示，保留无 `prefix: rdt` 补丁模板与 `test-mcp-server.mjs` 复制定制） in `.dsh/skills/real-device-test/scripts/setup-env.sh`
+- [X] T009 [US1] 验证 Phase 2 全部脚本通过 `bash -n`、`--help` 直接执行与 `gui-down.sh --clean` 隔离边界检查（依赖 T002–T008） in `.dsh/skills/real-device-test/`
 
 **Checkpoint**: 实机测试与发布脚本已完成直接调用与 CLI 加固同步，并保留全部插件定制。
 
