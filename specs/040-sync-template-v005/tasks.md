@@ -53,13 +53,13 @@ description: "Task list for syncing dsh-plugin-template v0.0.4 -> v0.0.5 updates
 
 ### Implementation for User Story 2
 
-- [ ] T010 [P] [US2] 同步 `.specify/scripts/create-worktree.sh`（推送远程占号分支前校验目标 worktree 目录是否存在） in `.specify/scripts/create-worktree.sh`
-- [ ] T011 [P] [US2] 同步 `.specify/scripts/finish-worktree.sh`（校验已注册关联 worktree、启用 `core.longpaths=true`、为 `fs.rmSync` 增加重试并调整 `--merged` 先本地后远程清理顺序） in `.specify/scripts/finish-worktree.sh`
-- [ ] T012 [P] [US2] 同步 `.specify/scripts/wait-pr-checks.sh` 并补齐 `100755` 权限（每轮轮询合并为单次 Node 解析） in `.specify/scripts/wait-pr-checks.sh`
-- [ ] T013 [P] [US2] 同步 `.specify/scripts/wait-pr-merge.sh` 并补齐 `100755` 权限（单次 Node 解析、记录初始 `reviewDecision` 与过滤 bot 评论） in `.specify/scripts/wait-pr-merge.sh`
-- [ ] T014 [P] [US2] 同步 `.dsh/skills/release/scripts/wait-ci-run.sh` 并补齐 `100755` 权限（每轮轮询合并为单次 Node 解析） in `.dsh/skills/release/scripts/wait-ci-run.sh`
-- [ ] T015 [P] [US2] 补齐 `.specify/scripts/sync-baseline.sh` 的 Git 可执行权限 `100755` in `.specify/scripts/sync-baseline.sh`
-- [ ] T016 [US2] 验证 Phase 3 全部脚本权限、`bash -n` 与 mock 边界行为（依赖 T010–T015） in `.specify/scripts/`
+- [X] T010 [P] [US2] 同步 `.specify/scripts/create-worktree.sh`（推送远程占号分支前校验目标 worktree 目录是否存在） in `.specify/scripts/create-worktree.sh`
+- [X] T011 [P] [US2] 同步 `.specify/scripts/finish-worktree.sh`（校验已注册关联 worktree、启用 `core.longpaths=true`、为 `fs.rmSync` 增加重试并调整 `--merged` 先本地后远程清理顺序） in `.specify/scripts/finish-worktree.sh`
+- [X] T012 [P] [US2] 同步 `.specify/scripts/wait-pr-checks.sh` 并补齐 `100755` 权限（每轮轮询合并为单次 Node 解析） in `.specify/scripts/wait-pr-checks.sh`
+- [X] T013 [P] [US2] 同步 `.specify/scripts/wait-pr-merge.sh` 并补齐 `100755` 权限（单次 Node 解析、记录初始 `reviewDecision` 与过滤 bot 评论） in `.specify/scripts/wait-pr-merge.sh`
+- [X] T014 [P] [US2] 同步 `.dsh/skills/release/scripts/wait-ci-run.sh` 并补齐 `100755` 权限（每轮轮询合并为单次 Node 解析） in `.dsh/skills/release/scripts/wait-ci-run.sh`
+- [X] T015 [P] [US2] 补齐 `.specify/scripts/sync-baseline.sh` 的 Git 可执行权限 `100755` in `.specify/scripts/sync-baseline.sh`
+- [X] T016 [US2] 验证 Phase 3 全部脚本权限、`bash -n` 与 mock 边界行为（依赖 T010–T015） in `.specify/scripts/`
 
 **Checkpoint**: worktree 与 PR/CI 轮询脚本已完成加固同步与验证。
 
