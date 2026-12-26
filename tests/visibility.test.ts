@@ -1158,9 +1158,10 @@ describe('中途 fork 子代理继承当前轮次目录', () => {
     const correction = runtime.visibility.catalogFor(forked as never);
     expect(correction).toBeDefined();
     expect(JSON.stringify(correction?.content)).toContain('serena');
-    expect((correction?.source as { overrides?: Record<string, boolean> }).overrides?.serena).toBe(
-      false,
-    );
+    expect(
+      (correction?.source as { overrides?: Record<string, boolean> } | undefined)?.overrides
+        ?.serena,
+    ).toBe(false);
     forked._commit(correction as never);
 
     await runtime.tool.execute({ server: 'serena', command: 'active' }, {
