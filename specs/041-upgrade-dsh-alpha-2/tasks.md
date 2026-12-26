@@ -51,11 +51,11 @@ description: "Task list for DSH 0.4.0-alpha.2 upgrade and compatibility fix"
 
 ### Tests for User Story 2
 
-- [ ] T005 [US2] 在 `tests/visibility.test.ts` 先行编写失败单测：覆盖中途 `fork` 子代理继承含工作区 `active` 目录时的 `overridesOf`/`isActive`/`catalogFor` 归一化行为、子代理随后通过 `mcp_manage` 激活工作区服务器时的代理工具注册、以及共享服务器同轮继承可见性
+- [X] T005 [US2] 在 `tests/visibility.test.ts` 先行编写失败单测：覆盖中途 `fork` 子代理继承含工作区 `active` 目录时的 `overridesOf`/`isActive`/`catalogFor` 归一化行为、子代理随后通过 `mcp_manage` 激活工作区服务器时的代理工具注册、以及共享服务器同轮继承可见性
 
 ### Implementation for User Story 2
 
-- [ ] T006 [US2] 按 `specs/041-upgrade-dsh-alpha-2/data-model.md` 的状态归一规则修改 `src/visibility.ts` 中 `VisibilityRuntime.overridesOf`（依据 `CatalogState.overrides`、`CatalogState.turnEndSeq` 与 `WorkspacePool` `activeAgents` 引用判定工作区 `active` 状态）及 `VisibilityRuntime.setActive`（工作区服务器激活时确保执行 `this.sync(agent)`）
+- [X] T006 [US2] 按 `specs/041-upgrade-dsh-alpha-2/data-model.md` 的状态归一规则修改 `src/visibility.ts` 中 `VisibilityRuntime.overridesOf`（依据 `CatalogState.overrides`、`CatalogState.turnEndSeq` 与 `WorkspacePool` `activeAgents` 引用判定工作区 `active` 状态）及 `VisibilityRuntime.setActive`（工作区服务器激活时确保执行 `this.sync(agent)`）
 
 **Checkpoint**: `tests/visibility.test.ts` 新增边界测试与既有全部单测在 `pnpm test:code` 中通过
 

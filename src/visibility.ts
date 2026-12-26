@@ -267,14 +267,27 @@ export class VisibilityRuntime {
     const recorded = reset
       ? Object.fromEntries(Object.keys(servers).map((name) => [name, false]))
       : state.overrides;
+    const workspaceKey = this.workspace?.currentWorkspaceKey(agent);
+    const normalizedRecorded: Record<string, boolean> = {};
+    for (const [name, active] of Object.entries(recorded)) {
+      if (servers[name] === undefined) continue;
+      if (servers[name]?.workspace === true && this.workspace !== undefined && active) {
+        // 中途 fork 子代理继承父会话目录时，工作区服务器仅对持有实例激活引用的 Agent 为 active。
+        normalizedRecorded[name] =
+          workspaceKey !== undefined &&
+          this.workspace.pool.activeInstance(agent, name, workspaceKey) !== undefined;
+      } else {
+        normalizedRecorded[name] = active;
+      }
+    }
     const pending = this.pending.get(agent);
     if (pending !== undefined) {
       for (const [name, active] of Object.entries(pending)) {
-        if (recorded[name] === active) delete pending[name];
+        if (normalizedRecorded[name] === active) delete pending[name];
       }
     }
     const merged: Record<string, boolean> = {};
-    for (const [name, active] of Object.entries({ ...recorded, ...pending })) {
+    for (const [name, active] of Object.entries({ ...normalizedRecorded, ...pending })) {
       if (servers[name] !== undefined) merged[name] = active;
     }
     return merged;
@@ -309,7 +322,11 @@ export class VisibilityRuntime {
 
   /** 记录一次显式选择，立即更新工具限制并注入最新目录。 */
   setActive(agent: Agent, serverName: string, active: boolean): void {
-    if (this.isActive(agent, serverName) === active) return;
+    const isWorkspace = this.getSettings().servers[serverName]?.workspace === true;
+    if (this.isActive(agent, serverName) === active) {
+      if (active && isWorkspace) this.sync(agent);
+      return;
+    }
     const pending = this.pending.get(agent) ?? {};
     pending[serverName] = active;
     this.pending.set(agent, pending);
