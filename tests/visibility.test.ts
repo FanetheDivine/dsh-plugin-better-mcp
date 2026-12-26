@@ -1118,3 +1118,80 @@ describe('目录消息', () => {
     expect(decision).toEqual({ kind: 'reject' });
   });
 });
+
+describe('中途 fork 子代理继承当前轮次目录', () => {
+  /** 创建继承指定父 Agent 当前会话事件与表层节点的子代理，模拟 DSH 0.4.0-alpha.2 的中途 fork。 */
+  function forkAgent(
+    runtime: Awaited<ReturnType<typeof setupWorkspaceRuntime>>,
+    id: string,
+    parent: FakeAgent = runtime.agent,
+  ): FakeAgent {
+    const forked = makeAgent(id, parent.cwd);
+    for (const event of parent.session.events) {
+      forked.session.append(event.type, structuredClone(event.data));
+    }
+    forked.session.surface.nodes.push(...parent.session.surface.nodes);
+    runtime.ctx._agents.push(forked);
+    runtime.ctx._setWorkingDirectory(forked, parent.cwd);
+    runtime.visibility.sync(forked as never);
+    return forked;
+  }
+
+  it('工作区服务器不误继承未持有的 active 状态，共享服务器继承且子代理可独立激活', async () => {
+    const runtime = await setupWorkspaceRuntime();
+    runtime.ctx._registeredTools.push(mcpTool('mcp__shared__ping'));
+    await runtime.manage('serena', 'active');
+    const internalName = workspaceInternalName('serena', 'D:/Git/One');
+    runtime.ctx._registeredTools.push(mcpTool(`mcp__${internalName}__read`));
+    runtime.visibility.syncAll();
+    runtime.visibility.setActive(runtime.agent as never, 'shared', true);
+    commitStep(runtime);
+
+    const forked = forkAgent(runtime, 'forked');
+
+    expect(runtime.visibility.isActive(forked as never, 'serena')).toBe(false);
+    expect(runtime.visibility.overridesOf(forked as never).serena).toBe(false);
+    expect(forked.ctx.tools.get('mcp__serena__read')).toBeUndefined();
+    expect(runtime.visibility.isActive(forked as never, 'shared')).toBe(true);
+    expect(forked._deny()).toEqual([`mcp__${internalName}__read`]);
+
+    const correction = runtime.visibility.catalogFor(forked as never);
+    expect(correction).toBeDefined();
+    expect(JSON.stringify(correction?.content)).toContain('serena');
+    expect(
+      (correction?.source as { overrides?: Record<string, boolean> } | undefined)?.overrides
+        ?.serena,
+    ).toBe(false);
+    forked._commit(correction as never);
+
+    await runtime.tool.execute({ server: 'serena', command: 'active' }, {
+      agent: forked,
+      signal: new AbortController().signal,
+    } as never);
+
+    expect(runtime.visibility.isActive(forked as never, 'serena')).toBe(true);
+    expect(forked.ctx.tools.get('mcp__serena__read')).toBeDefined();
+    expect(forked.inbox.nextStep.length).toBeGreaterThan(0);
+
+    // 即使在 pre-step 纠偏目录落盘前直接触发 mcp_manage active，也必须完成代理注册。
+    const direct = forkAgent(runtime, 'forked-direct');
+    await runtime.tool.execute({ server: 'serena', command: 'active' }, {
+      agent: direct,
+      signal: new AbortController().signal,
+    } as never);
+    expect(runtime.visibility.isActive(direct as never, 'serena')).toBe(true);
+    expect(direct.ctx.tools.get('mcp__serena__read')).toBeDefined();
+  });
+
+  it('继承目录中工作区服务器已为 inactive 时不生成冗余更新', async () => {
+    const runtime = await setupWorkspaceRuntime();
+    await runtime.manage('serena', 'active');
+    await runtime.manage('serena', 'inactive');
+    commitStep(runtime);
+
+    const forked = forkAgent(runtime, 'forked-inactive');
+
+    expect(runtime.visibility.isActive(forked as never, 'serena')).toBe(false);
+    expect(runtime.visibility.catalogFor(forked as never)).toBeUndefined();
+  });
+});
