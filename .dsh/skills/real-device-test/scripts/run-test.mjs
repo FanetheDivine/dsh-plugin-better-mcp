@@ -178,7 +178,7 @@ async function check(label, fn) {
 }
 
 try {
-  await check('A1 隔离环境、0.4.0-alpha.1 版本对齐、插件装载与仓库 dist 一致', async () => {
+  await check(`A1 隔离环境、${expectedDshVersion} 版本对齐、插件装载与仓库 dist 一致`, async () => {
     assert.equal(lockedDshVersions.size, 1, 'package.json 中 @deepseek-ai/dsh-* 版本必须唯一');
     assert.equal(actualDshVersion, expectedDshVersion, '隔离宿主版本与插件锁定版本不一致');
     assert(adapter, 'mock provider 未加载');

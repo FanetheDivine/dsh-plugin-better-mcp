@@ -108,7 +108,7 @@
 | 机制 | 实现 |
 | --- | --- |
 | 隐藏工具 | `agent.ctx.tools.restrict({ deny })`，deny 为不可见服务器的 `mcp__<server>__` 工具 |
-| 工作区工具 | Agent-local 公开代理按 active 路由同步；全部内部工具始终 deny |
+| 工作区工具 | Agent-local 公开代理按 active 路由同步；全部内部工具始终 deny；工作区服务器的 `active` 状态同时校验当前 Agent 在 `WorkspacePool` 持有有效激活引用 |
 | 工具归属 | 按最长服务器名匹配 `mcp__<server>__` 前缀 |
 | 默认值 | 会话首个 Turn 未显式选择时取 `!lazy` |
 | 显式选择 | `mcp_manage` 写入内存待定表，下一步的目录消息把它记入 `source.overrides` |

@@ -65,10 +65,10 @@ description: "Task list for DSH 0.4.0-alpha.2 upgrade and compatibility fix"
 
 **Purpose**: 文档同步、全量质量门禁与 `0.4.0-alpha.2` 隔离实机端到端验证
 
-- [ ] T007 [P] 更新 `docs/known-risks.md` 的宿主固定版本说明与 `docs/how-it-works.md` 的工作区可见性归属说明
-- [ ] T008 [P] 在 `CHANGELOG.md` 的 `## Unreleased` 增加 DSH `0.4.0-alpha.2` 升级与 `fork` 子代理工作区兼容性修复条目
-- [ ] T009 审查全量测试与脚本合规性并运行 `pnpm format && pnpm run full-check` 确认零错误通过
-- [ ] T010 按 `.dsh/skills/real-device-test/SKILL.md` 与 `specs/041-upgrade-dsh-alpha-2/quickstart.md` 在隔离 `@deepseek-ai/dsh@0.4.0-alpha.2` 环境完成后端（A1、B1–B3）与前端（C1–C5）实机测试并清理隔离目录
+- [X] T007 [P] 更新 `docs/known-risks.md` 的宿主固定版本说明与 `docs/how-it-works.md` 的工作区可见性归属说明
+- [X] T008 [P] 在 `CHANGELOG.md` 的 `## Unreleased` 增加 DSH `0.4.0-alpha.2` 升级与 `fork` 子代理工作区兼容性修复条目
+- [X] T009 审查全量测试与脚本合规性并运行 `pnpm format && pnpm run full-check` 确认零错误通过
+- [X] T010 按 `.dsh/skills/real-device-test/SKILL.md` 与 `specs/041-upgrade-dsh-alpha-2/quickstart.md` 在隔离 `@deepseek-ai/dsh@0.4.0-alpha.2` 环境完成后端（A1、B1–B3）与前端（C1–C5）实机测试并清理隔离目录
 
 ---
 

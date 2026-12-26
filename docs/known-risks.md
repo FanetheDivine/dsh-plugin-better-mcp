@@ -3,7 +3,7 @@
 ## 宿主版本
 
 - `@deepseek-ai/dsh-*` 处于预发布阶段，接口可能在版本间变化。
-- 插件依赖的 `dsh-*` 版本应与运行它的 DSH 版本一致；当前固定为 `0.4.0-alpha.1`。
+- 插件依赖的 `dsh-*` 版本应与运行它的 DSH 版本一致；当前固定为 `0.4.0-alpha.2`。
 - 实机测试自动解析 `package.json` 锁定的 `@deepseek-ai/dsh-*` 版本，在隔离临时缓存目录独立安装，流程见 [real-device-test](../.dsh/skills/real-device-test/SKILL.md)。
 - 仅更新 `package.json` 并运行 `pnpm install` 时，`pnpm-lock.yaml` 可能保留旧版传递 `peerDependencies` 并引发子依赖多版本并存。
 - 版本、传递依赖校验与列入规则见[宪章](../.specify/constitution.md)原则 I。
