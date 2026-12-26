@@ -32,12 +32,12 @@ description: "Task list for DSH 0.4.0-alpha.2 upgrade and compatibility fix"
 
 ### Tests for User Story 1
 
-- [ ] T002 [US1] 核对并在必要时更新 `tests/dependency-versions.test.ts` 以验证 `0.4.0-alpha.2` 目标版本锁定与 `minimumReleaseAgeExclude` 一致性
+- [X] T002 [US1] 核对并在必要时更新 `tests/dependency-versions.test.ts` 以验证 `0.4.0-alpha.2` 目标版本锁定与 `minimumReleaseAgeExclude` 一致性
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] 更新 `package.json` 中全部 `@deepseek-ai/dsh-*` 至 `0.4.0-alpha.2`、`@deepseek-ai/cordis` 至 `~4.2.2-alpha.4`、`@deepseek-ai/cordis-plugin-loader` 至 `~1.2.2-alpha.4`、`@deepseek-ai/schemastery` 至 `~3.20.2-alpha.4`
-- [ ] T004 [US1] 更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 并运行 `pnpm install` 重建 `pnpm-lock.yaml`，随后用 `pnpm peers check` 与 `pnpm dedupe --check` 校验传递依赖唯一性
+- [X] T003 [US1] 更新 `package.json` 中全部 `@deepseek-ai/dsh-*` 至 `0.4.0-alpha.2`、`@deepseek-ai/cordis` 至 `~4.2.2-alpha.4`、`@deepseek-ai/cordis-plugin-loader` 至 `~1.2.2-alpha.4`、`@deepseek-ai/schemastery` 至 `~3.20.2-alpha.4`
+- [X] T004 [US1] 更新 `pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 并运行 `pnpm install` 重建 `pnpm-lock.yaml`，随后用 `pnpm peers check` 与 `pnpm dedupe --check` 校验传递依赖唯一性
 
 **Checkpoint**: `package.json`、`pnpm-workspace.yaml` 与 `pnpm-lock.yaml` 对齐 `0.4.0-alpha.2`，`tests/dependency-versions.test.ts` 与 `pnpm typecheck` 通过
 
